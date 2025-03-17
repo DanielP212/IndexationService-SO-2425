@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "file.h"
 
+
 // Provavelmente tem de ser mudado
 // Acredito que simplesmente indexar num array fique uma
 // bela porcaria

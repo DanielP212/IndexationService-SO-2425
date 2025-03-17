@@ -88,21 +88,5 @@ int main(int argc, char* argv[]){
 
     }
 
-    char* test_arg = argv[1];
-    //int cache_size = atoi(argv[2]);
-
-    //open named pipe
-    mkfifo(FIFO, 0666);
-
-    int dfifo; //fifo pipe descriptor
-
-    // ESCREVE PARA O PIPE
-    dfifo = open(FIFO, O_WRONLY);
-    write(dfifo, test_arg, strlen(test_arg)+1);
-    close(dfifo);
-
-
     return 0;
-
-
 }
