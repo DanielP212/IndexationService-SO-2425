@@ -1,15 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "parser.h"
 
-typedef enum operation{
-    ADD,
-    CONSULT,
-    REMOVE,
-    SEARCH,
-    LIST,
-    INVALID
-}Operation;
 
 Operation whatoperation(char* arg){
     char* oparr[] = {"-a", "-c", "-d", "-s", "-l"};

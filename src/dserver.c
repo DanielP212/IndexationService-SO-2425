@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <string.h>
 #include <stdlib.h>
+#include "parser.h"
 
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
