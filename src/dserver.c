@@ -7,6 +7,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "parser.h"
+#include "index_manager.h"
+#include "file.h"
 
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512

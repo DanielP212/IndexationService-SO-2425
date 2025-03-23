@@ -3,15 +3,11 @@
 #include <stdio.h>
 #include <glib.h>
 #include "file.h"
+#include "index_manager.h"
 
 
-// Provavelmente tem de ser mudado
-// Acredito que simplesmente indexar num array fique uma
-// bela porcaria
-// :)
 typedef struct index_manager{
     int fid_counter;
-    File** indexed_files;
     GHashTable *hashtable;
     
 }Index_manager;
@@ -20,20 +16,41 @@ void initIndexManager(){
 
     Index_manager index_manager;
 
-    GHashTable *hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_free);
+    index_manager.hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_free);
+    index_manager.fid_counter = 0;
+
+    printf("Index manager initialized.\n");
+    
+}
+
+void indexFileTable(Index_manager *manager, File *file){
+
+    g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(get_file_fid(file)), file);
+    printf("File %s inserted on position: %d\n", get_file_title(file), get_file_fid(file));
+
+}
+
+void removeFileTable(Index_manager *manager, int key){
+
+    g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
+    printf("File removed from position %d\n", key);
+}
+
+void destroyTable(Index_manager *manager){
+
+    g_hash_table_destroy(manager->hashtable);
+    printf("HashTable destroyed.\n");
 }
 
 int get_fid_counter(Index_manager* i){
+
     if(i) return i->fid_counter;
     return -1;
 }
 
-File* get_file_by_fid(Index_manager* i){
-    //FAZER ISTO QUANDO SE PENSAR NUMA FORMA DE INDEXAR
-    return NULL;
+File* getFileByFid(Index_manager* manager, int key){
+    
+    File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
+    return file; //copia depois?
 }
 
-int index_file(Index_manager* i){
-    //FAZER ISTO QUANDO SE PENSAR NUMA FORMA DE INDEXAR
-    return 1;
-}
