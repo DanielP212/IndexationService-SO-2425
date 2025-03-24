@@ -12,15 +12,16 @@ typedef struct index_manager{
     
 }Index_manager;
 
-void initIndexManager(){
+Index_manager* initIndexManager(){
 
-    Index_manager index_manager;
+    Index_manager *index_manager = malloc(sizeof(Index_manager));
 
-    index_manager.hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_free);
-    index_manager.fid_counter = 0;
+    index_manager->hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+    index_manager->fid_counter = 0;
 
     printf("Index manager initialized.\n");
     
+    return index_manager;
 }
 
 void indexFileTable(Index_manager *manager, File *file){
@@ -40,6 +41,10 @@ void destroyTable(Index_manager *manager){
 
     g_hash_table_destroy(manager->hashtable);
     printf("HashTable destroyed.\n");
+}
+
+void freeIndexManager(Index_manager* manager){
+    free(manager);
 }
 
 int get_fid_counter(Index_manager* i){

@@ -13,12 +13,34 @@
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
 
+//nao tirem isto nao consigo usar o make
+//gcc src/dserver.c src/index_manager.c src/file.c  $(pkg-config --cflags --libs glib-2.0) -Iinclude
 
 int main(int argc, char* argv[]){
     //if(argc < 2) perror("Insuficient arguments on server launch.");
     //char document_folder[64] = argv[1];
     //int cache_size = atoi(argv[2]);
 
+    //TESTES
+    
+    char* args[] = { "0","program", "Title", "skibidi", "2024", "/path" };
+    
+    int arg_count = 6;  
+
+    File* f = create_file(arg_count, args);
+    
+
+    Index_manager* index_manager = initIndexManager();
+    indexFileTable(index_manager, f);
+    
+    removeFileTable(index_manager, 0);
+    
+    destroy_file(f);
+
+    destroyTable(index_manager);
+    freeIndexManager(index_manager);
+    
+    
     //open named pipe
     mkfifo(FIFO, 0666);
     
@@ -34,6 +56,6 @@ int main(int argc, char* argv[]){
         close(dfifo);
 
     }
-
+    
     return 0;
 }

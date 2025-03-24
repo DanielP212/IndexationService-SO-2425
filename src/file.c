@@ -55,10 +55,11 @@ File* create_file(int argc, char* argv[]){
 
     int arg_counter = 0;
     File* new_f = malloc(sizeof(File));
-    new_f->title = argv[arg_counter++];
-    new_f->authors = argv[arg_counter++];
+    new_f->fid = atoi(argv[arg_counter++]);
+    new_f->title = strdup(argv[arg_counter++]); 
+    new_f->authors = strdup(argv[arg_counter++]);
     new_f->year = atoi(argv[arg_counter++]);
-    new_f->path = argv[arg_counter++];
+    new_f->path = strdup(argv[arg_counter++]);
     
     return new_f;
 }
@@ -69,7 +70,7 @@ void destroy_file(File* f){
     free(f->authors);
     free(f->path);
     free(f);
-    // :)
+    // :) 
 }
 
 
