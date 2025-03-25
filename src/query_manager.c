@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <string.h>
+#include <stdlib.h>
 #include "file.h"
 #include "index_manager.h"
 #include "parser.h"
@@ -15,6 +16,13 @@ int solve_add_query(Index_manager* im, char* argv[]){
     File* f = create_file(argv);
     int added_at = indexFileTable(im, f);
     return added_at;
+}
+
+int solve_remove_query(Index_manager* im, char* argv[]){
+    int key = atoi(argv[1]);
+    if(key <= 0) return -1;
+    int removed_from = removeFileTable(im, key);
+    return removed_from;
 }
 
 void solve_query(char* query, Index_manager* im){
@@ -35,6 +43,7 @@ void solve_query(char* query, Index_manager* im){
             break;
 
         case REMOVE:
+            solve_remove_query(im, fields);
             break;
 
         case SEARCH:

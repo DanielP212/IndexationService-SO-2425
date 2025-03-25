@@ -28,10 +28,6 @@ void write_to_pipe(char* message){
 }
 
 int main(int argc, char* argv[]){
-    if(is_fifo_open()){
-        printf("OOPS! Parece que nao tenho conexao com o servidor!\nTalvez te tenhas esquecido de abrir o servidor?\n");
-        return -1;
-    }
     if(argc < 2) {
         printf("Sem argumentos! Usa -h\n");
         return 0;

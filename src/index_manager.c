@@ -32,10 +32,11 @@ int indexFileTable(Index_manager *manager, File *file){
 
 }
 
-void removeFileTable(Index_manager *manager, int key){
+int removeFileTable(Index_manager *manager, int key){
 
     g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
     printf("File removed from position %d\n", key);
+    return key;
 }
 
 void destroyTable(Index_manager *manager){

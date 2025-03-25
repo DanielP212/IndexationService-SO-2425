@@ -6,7 +6,7 @@ Index_manager *initIndexManager();
 
 int indexFileTable(Index_manager *manager, File *file);
 
-void removeFileTable(Index_manager *manager, int key);
+int removeFileTable(Index_manager *manager, int key);
 
 void destroyTable(Index_manager *manager);
 
