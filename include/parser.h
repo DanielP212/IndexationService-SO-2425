@@ -1,12 +1,4 @@
-
-typedef enum operation{
-    ADD,
-    CONSULT,
-    REMOVE,
-    SEARCH,
-    LIST,
-    INVALID
-}Operation;
+#include "operations.h"
 
 Operation whatoperation(char* arg);
 Operation parse_msg(char* msg, char* fields[]);

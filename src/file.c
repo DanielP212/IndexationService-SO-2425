@@ -21,6 +21,10 @@ int get_file_fid(File* f){
     return -1;
 }
 
+void set_file_fid(File* f, int fid){
+    f->fid = fid;
+}
+
 char* get_file_title(File* f){
     if(f){
         char* ret = strdup(f->title);
@@ -51,11 +55,10 @@ char* get_file_path(File* f){
 // FAZER INDEXMANAGER E METER AQUI O FID
 // Fazer um skibidi parser para dar parse das inputs
 // NAO TENHO STRING.H????
-File* create_file(int argc, char* argv[]){
-
+File* create_file(char* argv[]){
     int arg_counter = 0;
     File* new_f = malloc(sizeof(File));
-    new_f->fid = atoi(argv[arg_counter++]);
+    new_f->fid = -1;
     new_f->title = strdup(argv[arg_counter++]); 
     new_f->authors = strdup(argv[arg_counter++]);
     new_f->year = atoi(argv[arg_counter++]);

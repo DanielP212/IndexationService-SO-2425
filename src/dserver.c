@@ -6,9 +6,9 @@
 #include <fcntl.h>
 #include <string.h>
 #include <stdlib.h>
-#include "parser.h"
 #include "index_manager.h"
 #include "file.h"
+#include "query_manager.h"
 
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
@@ -23,11 +23,10 @@ int main(int argc, char* argv[]){
 
     //TESTES
     
-    char* args[] = { "0","program", "Title", "skibidi", "2024", "/path" };
+    char* args[] = {"Title", "skibidi", "2024", "/path" };
     
-    int arg_count = 6;  
 
-    File* f = create_file(arg_count, args);
+    File* f = create_file(args);
     
 
     Index_manager* index_manager = initIndexManager();
@@ -37,8 +36,8 @@ int main(int argc, char* argv[]){
     
     destroy_file(f);
 
-    destroyTable(index_manager);
-    freeIndexManager(index_manager);
+    //destroyTable(index_manager);
+    //freeIndexManager(index_manager);
     
     
     //open named pipe
@@ -53,6 +52,8 @@ int main(int argc, char* argv[]){
         if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
 
         printf("SERVER READS: %s\n", fifo_in);
+        solve_query(fifo_in, index_manager);
+        
         close(dfifo);
 
     }

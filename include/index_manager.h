@@ -4,7 +4,7 @@ typedef struct index_manager Index_manager;
 
 Index_manager *initIndexManager();
 
-void indexFileTable(Index_manager *manager, File *file);
+int indexFileTable(Index_manager *manager, File *file);
 
 void removeFileTable(Index_manager *manager, int key);
 

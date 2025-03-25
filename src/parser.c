@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "parser.h"
+#include "operations.h"
 
 
 Operation whatoperation(char* arg){
@@ -28,5 +28,6 @@ Operation parse_msg(char* msg, char* fields[]){
         }
     }
     if(aux) free(aux); // nao lembro se necessario
+    printf("OPERATION: %d\n", optype);
     return optype;
 }

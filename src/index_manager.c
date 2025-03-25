@@ -24,10 +24,11 @@ Index_manager* initIndexManager(){
     return index_manager;
 }
 
-void indexFileTable(Index_manager *manager, File *file){
-
+int indexFileTable(Index_manager *manager, File *file){
+    set_file_fid(file, manager->fid_counter++); 
     g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(get_file_fid(file)), file);
     printf("File %s inserted on position: %d\n", get_file_title(file), get_file_fid(file));
+    return get_file_fid(file);
 
 }
 
