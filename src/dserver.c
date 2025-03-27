@@ -12,6 +12,7 @@
 
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
+#define MAXFILENUMBER 1000 //usado no search para um array de resultados(pode ser no maximo o numero de ficheiros), posso alterar pra ser dinamico mas n sei se e muito util?
 
 //nao tirem isto nao consigo usar o make
 //gcc src/dserver.c src/index_manager.c src/file.c  $(pkg-config --cflags --libs glib-2.0) -Iinclude
@@ -36,8 +37,8 @@ int main(int argc, char* argv[]){
     
     destroy_file(f);
 
-    //destroyTable(index_manager);
-    //freeIndexManager(index_manager);
+    destroyTable(index_manager);
+    freeIndexManager(index_manager);
     
     
     //open named pipe
@@ -52,7 +53,7 @@ int main(int argc, char* argv[]){
         if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
 
         printf("SERVER READS: %s\n", fifo_in);
-        solve_query(fifo_in, index_manager);
+        //solve_query(fifo_in, index_manager);
         
         close(dfifo);
 

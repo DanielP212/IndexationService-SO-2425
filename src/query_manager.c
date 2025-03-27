@@ -7,8 +7,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include "file.h"
-#include "index_manager.h"
 #include "parser.h"
+
+//File path do comando default de sistemas Unix based "grep"
+#define GREP_FILE_PATH "usr/bin/grep"
+ 
+//Numero de caracters maximo que o comando grep -c pode retornar como resultado
+#define MAX_OUTPUT_RESULT 11 
 
 
 
@@ -18,35 +23,94 @@ int solve_add_query(Index_manager* im, char* argv[]){
     return added_at;
 }
 
-int solve_remove_query(Index_manager* im, char* argv[]){
-    int key = atoi(argv[1]);
-    if(key <= 0) return -1;
+int solve_remove_query(Index_manager* im, Query* q){
+    int key = atoi(q->argv[1]);
+    if(key <= 0){
+        printf("Attemped a remove to an invalid key! Are you sure this behaviour is intended?\n");
+        return -1;
+    }
     int removed_from = removeFileTable(im, key);
     return removed_from;
 }
 
-void solve_query(char* query, Index_manager* im){
+
+
+int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int file_key){
+    int final_result = -1;
+    int pipe_fds[2];
+    pid_t pid;
+    char* file_path = get_file_path(getFileByFid(im, file_key));
+
+    if(pipe(pipe_fds) < 0){
+        printf("Erro ao abrir o pipe na query de procura do numero de linhas com palavra-chave!!!");
+    }
+    
+
+    if ((pid = fork()) < 0) printf("Erro ao criar processo filho para execução do grep na query de procura!!!");
+    
+    if(pid == 0){
+        dup2(pipe_fds[1], 1); //usado para alterar o standard output do processo filho para o ficheiro pretendido neste caso write end do pipe
+        /*
+           //\\
+          //  \\        Confimar como é o file path pois o comando grep precisa de um path absoluto
+         // !! \\       ou relativo a diretoria presente para funcionar corretamente
+        //______\\
+
+        */
+
+        execl(GREP_FILE_PATH, "-c", keyword, path,NULL);
+        perror("Erro ao executar o comando grep dentro da função de search!!!");
+        _exit(1);
+    }else{
+        pid_t status_pid = wait(&status);
+        if(WIFEXITED(status)){
+            char* result[MAX_OUTPUT_RESULT];
+            int count = read(pipe_fds[0], result, sizeof(result) - 1);
+            result[count] = '\0';
+            final_result = atoi(result);
+        }
+        
+    }
+
+    return final_result;
+}
+
+int solve_search_query(Index_manager* im, char* argv[], int search_type){
+    if(search_type == 1){
+        int result = 0;
+        result = number_of_lines_with_keyword_in_file(im, keyword, fkey);
+    }
+    else{
+        int results[MAXFILENUMBER] = {0};
+        list_files_with_keyword(im, keyword, result);
+    }
+
+}
+
+
+// FUNCTION TO SOLVE A QUERY
+
+void solve_query(Query* query, Index_manager* im){
     if(!query) return;
 
-    //pid_t pid = fork();
-    //if(pid != 0) return;
-    
-    char* fields[10];
-    Operation op = parse_msg(query, fields);
+    Operation op = get_query_operation(query);
 
     switch(op){
         case ADD:
-            solve_add_query(im, fields);
+            solve_add_query(im, query);
             break;
 
         case CONSULT:
             break;
 
         case REMOVE:
-            solve_remove_query(im, fields);
+            solve_remove_query(im, query);
             break;
 
         case SEARCH:
+            int search_type = (strcmp(query,"-l") == 0 ? 1 : 2);
+            solve_search_query(im, fields, search_type);
+
             break;
 
         case LIST:
