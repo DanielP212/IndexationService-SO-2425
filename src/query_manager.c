@@ -11,7 +11,7 @@
 
 //File path do comando default de sistemas Unix based "grep"
 #define GREP_FILE_PATH "usr/bin/grep"
- 
+#define MAXFILENUMBER 10
 //Numero de caracters maximo que o comando grep -c pode retornar como resultado
 #define MAX_OUTPUT_RESULT 11 
 
@@ -42,12 +42,13 @@ int solve_remove_query(Index_manager* im, Query* q){
 // FUNCTION TO SOLVE A QUERY
 
 
-/*
+
 int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int file_key){
     int final_result = -1;
     int pipe_fds[2];
     pid_t pid;
     char* file_path = get_file_path(getFileByFid(im, file_key));
+    int status;
 
     if(pipe(pipe_fds) < 0){
         printf("Erro ao abrir o pipe na query de procura do numero de linhas com palavra-chave!!!");
@@ -58,14 +59,12 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
     
     if(pid == 0){
         dup2(pipe_fds[1], 1); //usado para alterar o standard output do processo filho para o ficheiro pretendido neste caso write end do pipe
-           //\\
-          //  \\        Confimar como é o file path pois o comando grep precisa de um path absoluto
-         // !! \\       ou relativo a diretoria presente para funcionar corretamente
-        //______\\
-
+        
+          //Confimar como é o file path pois o comando grep precisa de um path absoluto
+         //ou relativo a diretoria presente para funcionar corretamente
 
         execl(GREP_FILE_PATH, "-c", keyword, file_path,NULL);
-        perror("Erro ao executar o comando grep dentro da função de search!!!");
+        //perror("Erro ao executar o comando grep dentro da função de search!!!");
         _exit(1);
     }else{
         pid_t status_pid = wait(&status);
@@ -80,22 +79,23 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
 
     return final_result;
 }
-*/
 
-/*
- Fodido com o merge provavelmente
-int solve_search_query(Index_manager* im, Query* argv[], int search_type){
-    if(search_type == 1){
-        int result = 0;
-        result = number_of_lines_with_keyword_in_file(im, keyword, fkey);
-    }
-    else{
-        int results[MAXFILENUMBER] = {0};
-        list_files_with_keyword(im, keyword, result);
-    }
 
+int solve_search_query_l(Index_manager* im, char* argv[]){
+    int result = 0;
+    result = number_of_lines_with_keyword_in_file(im, argv[2], atoi(argv[1]));//keyword, key
+    return result;
 }
-*/
+
+
+int* solve_search_query_s(Index_manager* im, char* argv[]){
+    
+    int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
+    //list_files_with_keyword(im, argv[2], result);
+    return results;
+    
+}
+
 
 
 // FUNCTION TO SOLVE A QUERY
@@ -117,9 +117,10 @@ void solve_query(Query* query, Index_manager* im){
             break;
 
         case SEARCH:
-            //int search_type = (query->op_type == LIST ? 1 : 2);
-            //solve_search_query(im, query->argv, search_type);
-
+            int search_type = (query->op_type == LIST ? 1 : 2);
+            if(search_type==1) solve_search_query_l(im,query->argv);
+            if(search_type==2) solve_search_query_s(im,query->argv);
+        
             break;
 
         case LIST:
