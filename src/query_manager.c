@@ -29,9 +29,18 @@ int solve_remove_query(Index_manager* im, Query* q){
         printf("Attemped a remove to an invalid key! Are you sure this behaviour is intended?\n");
         return -1;
     }
+int solve_remove_query(Index_manager* im, Query* q){
+    int key = atoi(q->argv[1]);
+    if(key <= 0){
+        printf("Attemped a remove to an invalid key! Are you sure this behaviour is intended?\n");
+        return -1;
+    }
     int removed_from = removeFileTable(im, key);
     return removed_from;
 }
+
+
+// FUNCTION TO SOLVE A QUERY
 
 
 
@@ -75,7 +84,7 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
     return final_result;
 }
 
-int solve_search_query(Index_manager* im, char* argv[], int search_type){
+int solve_search_query(Index_manager* im, Query* argv[], int search_type){
     if(search_type == 1){
         int result = 0;
         result = number_of_lines_with_keyword_in_file(im, keyword, fkey);
