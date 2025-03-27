@@ -1,3 +1,7 @@
+#ifndef OPERATIONS_H
+#define OPERATIONS_H
+
+
 typedef enum operation{
    ADD,
    CONSULT,
@@ -6,3 +10,5 @@ typedef enum operation{
    LIST,
    INVALID
 }Operation;
+
+#endif
