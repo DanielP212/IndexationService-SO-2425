@@ -12,6 +12,7 @@
 
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
+#define MAXFILENUMBER 1000 //usado no search para um array de resultados(pode ser no maximo o numero de ficheiros), posso alterar pra ser dinamico mas n sei se e muito util?
 
 //nao tirem isto nao consigo usar o make
 //gcc src/dserver.c src/index_manager.c src/file.c  $(pkg-config --cflags --libs glib-2.0) -Iinclude
