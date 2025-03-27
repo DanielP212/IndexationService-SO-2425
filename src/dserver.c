@@ -38,24 +38,46 @@ int main(int argc, char* argv[]){
 
     destroyTable(index_manager);
     freeIndexManager(index_manager);
+
+
+    // Execucao normal do programa em cima disto são testes
+    //
+    int fildes[2];
+    pipe(fildes);
+
+    pid_t pid = fork();
     
-    
-    //open named pipe
-    mkfifo(FIFO, 0666);
-    
-    char fifo_in[MAX_READ];
+    if(pid == 0){
+        // Filho
+        close(fildes[0]);
 
-    int dfifo; //fifo pipe descriptor
-    while(1){
+        //open named pipe
+        mkfifo(FIFO, 0666);
+        char fifo_in[MAX_READ];
+        int dfifo; //fifo pipe descriptor
+        //write(fildes[1])
+        while(1){
 
-        dfifo = open(FIFO, O_RDONLY);
-        if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
+            dfifo = open(FIFO, O_RDONLY);
+            if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
 
-        printf("SERVER READS: %s\n", fifo_in);
-        //solve_query(fifo_in, index_manager);
-        
-        close(dfifo);
+            printf("CHILD READS %s\n", fifo_in);
+            write(fildes[1], fifo_in, strlen(fifo_in));
+            //solve_query(fifo_in, index_manager);
+            close(dfifo);
 
+        }
+
+
+    } else {
+        // Pai
+        close(fildes[1]);
+        //Query* q = NULL;
+        char res[MAX_READ];
+        while(read(fildes[0], res, 256) > 0){
+            printf("PARENT RECEIVES: %s\n", res);
+            
+        }
     }
     
     return 0;
