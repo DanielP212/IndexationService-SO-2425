@@ -37,8 +37,8 @@ int main(int argc, char* argv[]){
     
     destroy_file(f);
 
-    //destroyTable(index_manager);
-    //freeIndexManager(index_manager);
+    destroyTable(index_manager);
+    freeIndexManager(index_manager);
     
     
     //open named pipe
@@ -53,7 +53,7 @@ int main(int argc, char* argv[]){
         if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
 
         printf("SERVER READS: %s\n", fifo_in);
-        solve_query(fifo_in, index_manager);
+        //solve_query(fifo_in, index_manager);
         
         close(dfifo);
 

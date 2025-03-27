@@ -24,7 +24,7 @@ Operation parse_msg(char* msg, char* fields[]){
     Operation optype = whatoperation(op);
     if(optype != INVALID){
         while(aux != NULL){
-            fields[counter++] = strsep(&aux, "<>");
+            fields[counter++] = strdup(strsep(&aux, "<>"));
         }
     }
     if(aux) free(aux); // nao lembro se necessario
