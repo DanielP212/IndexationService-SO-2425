@@ -7,7 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include "index_manager.h"
-#include "file.h"
 #include "query_manager.h"
 
 #define FIFO "tmp/dfifo"

@@ -1,5 +1,6 @@
 #ifndef INDEX_MANAGER_H
 #define INDEX_MANAGER_H
+
 #include "file.h"
 
 typedef struct index_manager Index_manager;
