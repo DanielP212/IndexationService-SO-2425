@@ -1,6 +1,5 @@
 #ifndef INDEX_MANAGER_H
 #define INDEX_MANAGER_H
-
 #include "file.h"
 
 typedef struct index_manager Index_manager;
@@ -17,8 +16,9 @@ int get_fid_counter(Index_manager* i);
 
 File* getFileByFid(Index_manager* manager, int key);
 
-void freeIndexManager(Index_manager* manager);
+void printFileTable(Index_manager* manager);
 
+void freeIndexManager(Index_manager* manager);
 
 #endif
 

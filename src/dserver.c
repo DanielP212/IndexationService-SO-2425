@@ -14,7 +14,7 @@
 #define MAXFILENUMBER 1000 //usado no search para um array de resultados(pode ser no maximo o numero de ficheiros), posso alterar pra ser dinamico mas n sei se e muito util?
 
 //nao tirem isto nao consigo usar o make
-//gcc src/dserver.c src/index_manager.c src/file.c  $(pkg-config --cflags --libs glib-2.0) -Iinclude
+//gcc src/dserver.c src/index_manager.c src/file.c src/query_manager.c src/parser.c $(pkg-config --cflags --libs glib-2.0) -Iinclude
 
 int main(int argc, char* argv[]){
     //if(argc < 2) perror("Insuficient arguments on server launch.");
@@ -24,14 +24,19 @@ int main(int argc, char* argv[]){
     //TESTES
     
     char* args[] = {"Title", "skibidi", "2024", "/path" };
-    
+    char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
 
     File* f = create_file(args);
-    
 
     Index_manager* index_manager = initIndexManager();
+
+
     indexFileTable(index_manager, f);
-    
+
+    printFileTable(index_manager);
+
+    printFile(getFileByFid(index_manager, 0));
+
     removeFileTable(index_manager, 0);
     
     destroy_file(f);

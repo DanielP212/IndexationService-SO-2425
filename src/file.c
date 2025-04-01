@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <glib.h>
 
 #define TITLE_SIZE 200
 #define AUTHOR_SIZE 200
@@ -74,6 +75,19 @@ void destroy_file(File* f){
     free(f->path);
     free(f);
     // :) 
+}
+
+void printFileGlib(gpointer key, gpointer value, gpointer user_data) {
+    File *file = (File *)value;
+    // Dereference key to get the integer value
+    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
+           file->fid, file->title, file->fid, file->authors, file->year);
+}
+
+void printFile(File* file) {
+    
+    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
+           file->fid, file->title, file->fid, file->authors, file->year);
 }
 
 

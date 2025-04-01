@@ -12,11 +12,16 @@ typedef struct index_manager{
     
 }Index_manager;
 
+void free_key(gpointer key) {
+    g_free(key); // Free the memory allocated for the key
+}
+
 Index_manager* initIndexManager(){
 
     Index_manager *index_manager = malloc(sizeof(Index_manager));
 
     index_manager->hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+    //g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)destroy_flight);
     index_manager->fid_counter = 0;
 
     printf("Index manager initialized.\n");
@@ -26,9 +31,11 @@ Index_manager* initIndexManager(){
 
 int indexFileTable(Index_manager *manager, File *file){
     set_file_fid(file, manager->fid_counter++); 
-    g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(get_file_fid(file)), file);
+    int key = get_file_fid(file);
+    g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
     printf("File %s inserted on position: %d\n", get_file_title(file), get_file_fid(file));
-    return get_file_fid(file);
+
+    return key;
 
 }
 
@@ -58,5 +65,10 @@ File* getFileByFid(Index_manager* manager, int key){
     
     File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
     return file; //copia depois?
+}
+
+void printFileTable(Index_manager* manager){
+
+    g_hash_table_foreach(manager->hashtable, printFileGlib, NULL);
 }
 

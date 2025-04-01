@@ -1,6 +1,6 @@
 #ifndef FILE_H
 #define FILE_H
-
+#include <glib.h>
 typedef struct file File;
 
 
@@ -12,5 +12,8 @@ int get_file_year(File* f);
 char* get_file_path(File* f);
 File* create_file(char* argv[]);
 void destroy_file(File* f);
+
+void printFileGlib(gpointer key, gpointer value, gpointer user_data);
+void printFile(File* file);
 
 #endif
