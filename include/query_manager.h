@@ -7,5 +7,9 @@
 typedef struct query Query;
 
 void solve_query(Query* query, Index_manager* im);
+Query* create_query(char* msg);
+void destroy_query(Query* q);
 
+Operation get_query_operation(Query* q);
+void print_Query(Query* q);
 #endif

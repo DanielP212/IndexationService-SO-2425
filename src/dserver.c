@@ -60,23 +60,20 @@ int main(int argc, char* argv[]){
 
             dfifo = open(FIFO, O_RDONLY);
             if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
-
+            write(fildes[1], fifo_in, MAX_READ);
             printf("CHILD READS %s\n", fifo_in);
-            write(fildes[1], fifo_in, strlen(fifo_in));
             //solve_query(fifo_in, index_manager);
             close(dfifo);
-
         }
-
-
     } else {
         // Pai
         close(fildes[1]);
-        //Query* q = NULL;
         char res[MAX_READ];
-        while(read(fildes[0], res, 256) > 0){
-            printf("PARENT RECEIVES: %s\n", res);
-            
+        while(read(fildes[0], res, MAX_READ) > 0){
+            //printf("PARENT RECEIVES: %s\n", res);
+            Query* q = create_query(res);
+            print_Query(q);
+            q = NULL;
         }
     }
     
