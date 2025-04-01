@@ -20,27 +20,48 @@ int main(int argc, char* argv[]){
     //if(argc < 2) perror("Insuficient arguments on server launch.");
     //char document_folder[64] = argv[1];
     //int cache_size = atoi(argv[2]);
+    int cache_size = 3;
 
     //TESTES
     
     char* args[] = {"Title", "skibidi", "2024", "/path" };
     char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
+    char* args3[] = {"Title3", "skibidi2", "2025", "/path" };
+    char* args4[] = {"Title4", "skibidi2", "2025", "/path" };
+    char* args5[] = {"Title5", "skibidi2", "2025", "/path" };
+    char* args6[] = {"Title6", "skibidi2", "2025", "/path" };
 
     File* f = create_file(args);
+    File* f2 = create_file(args2);
+    File* f3 = create_file(args3);
+    File* f4 = create_file(args4);
+    File* f5 = create_file(args5);
+    File* f6 = create_file(args6);
 
-    Index_manager* index_manager = initIndexManager();
+    Index_manager* index_manager = initIndexManager(cache_size);
 
 
     indexFileTable(index_manager, f);
+    indexFileTable(index_manager, f2);
+    indexFileTable(index_manager, f3);
 
     printFileTable(index_manager);
 
-    printFile(getFileByFid(index_manager, 0));
+    indexFileTable(index_manager, f4);
 
-    removeFileTable(index_manager, 0);
+    printFileTable(index_manager);
+
+    //printFile(getFileByFid(index_manager, 0));
+
+    removeFileTable(index_manager, 1);
+
+    printFileTable(index_manager);
+
+    indexFileTable(index_manager, f5);
+    indexFileTable(index_manager, f6);
+
+    printFileTable(index_manager);
     
-    destroy_file(f);
-
     destroyTable(index_manager);
     freeIndexManager(index_manager);
 

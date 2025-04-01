@@ -85,6 +85,8 @@ void printFileGlib(gpointer key, gpointer value, gpointer user_data) {
 }
 
 void printFile(File* file) {
+
+    if(file == NULL) return;
     
     printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
            file->fid, file->title, file->fid, file->authors, file->year);
