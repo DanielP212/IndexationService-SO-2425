@@ -23,7 +23,7 @@ int main(int argc, char* argv[]){
     int cache_size = 3;
 
     //TESTES
-    
+    /*
     char* args[] = {"Title", "skibidi", "2024", "/path" };
     char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
     char* args3[] = {"Title3", "skibidi2", "2025", "/path" };
@@ -64,7 +64,7 @@ int main(int argc, char* argv[]){
     
     destroyTable(index_manager);
     freeIndexManager(index_manager);
-
+    */
 
     // Execucao normal do programa em cima disto são testes
     //
