@@ -15,15 +15,17 @@
 
 //nao tirem isto nao consigo usar o make
 //gcc src/dserver.c src/index_manager.c src/file.c src/query_manager.c src/parser.c $(pkg-config --cflags --libs glib-2.0) -Iinclude
+// ./a.out 
 
 int main(int argc, char* argv[]){
-    //if(argc < 2) perror("Insuficient arguments on server launch.");
-    //char document_folder[64] = argv[1];
-    //int cache_size = atoi(argv[2]);
-    int cache_size = 3;
+    if(argc < 2) perror("Insuficient arguments on server launch.");
+    char document_folder[64];
+    strncpy(document_folder, argv[1], sizeof(document_folder) - 1);
+    int cache_size = atoi(argv[2]);
+
 
     //TESTES
-    /*
+    
     char* args[] = {"Title", "skibidi", "2024", "/path" };
     char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
     char* args3[] = {"Title3", "skibidi2", "2025", "/path" };
@@ -39,8 +41,18 @@ int main(int argc, char* argv[]){
     File* f6 = create_file(args6);
 
     Index_manager* index_manager = initIndexManager(cache_size);
+    
+    addFile(index_manager, f, document_folder);
+    addFile(index_manager, f2, document_folder);
+    addFile(index_manager, f3, document_folder);
+    addFile(index_manager, f4, document_folder);
+    addFile(index_manager, f5, document_folder);
 
+    deleteFile(index_manager, 2, document_folder);
 
+    printFileTable(index_manager);
+
+    /*
     indexFileTable(index_manager, f);
     indexFileTable(index_manager, f2);
     indexFileTable(index_manager, f3);

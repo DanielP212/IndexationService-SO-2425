@@ -2,9 +2,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <glib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/wait.h> 
 #include "file.h"
 #include "index_manager.h"
-
 
 typedef struct index_manager{
     int fid_counter;
@@ -31,6 +33,9 @@ Index_manager* initIndexManager(int maxCacheSize){
 
     index_manager->maxCacheSize = maxCacheSize;
 
+    int fd = open("metaInfo.txt", O_WRONLY);
+
+
     printf("Index manager initialized.\n");
     
     return index_manager;
@@ -45,6 +50,7 @@ void find_lowest_value(gpointer key, gpointer value, gpointer user_data) {
     }
 }
 
+
 void removeOldestFileTable(Index_manager *manager){
 
     int *lowest_value = NULL;
@@ -57,13 +63,117 @@ void removeOldestFileTable(Index_manager *manager){
 
 }
 
+int deleteFile(Index_manager *manager, int fid, char* path){
+
+    File* file = getFileByFid(manager, fid);
+
+    char filename_to_find[20];
+    sprintf(filename_to_find,"%s/%d", path, get_file_fid(file));
+    
+    removeFileTable(manager, fid);//ja tem a verificacao se existe ou nao
+
+    pid_t pid;
+
+    if (pid = fork() == 0) {
+        // Child 
+        //remover o ficheiro no caminho
+        execlp("rm", "rm", filename_to_find, (char *)NULL);
+
+        //se falhar erro
+        perror("Error executing rm");
+        return 1;
+    } else {
+        // Parent
+        
+        int status;
+        waitpid(pid, &status, 0);
+
+        if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            return fid;  // Success, rm executed successfully
+        } else {
+            return -1;  // Failure, rm did not execute successfully
+        }
+
+    }
+
+    /*Ou assim
+    if (remove(filename_to_find) == 0) {
+        printf("File successfully deleted: %s\n", filename_to_find);
+    } else {
+        perror("Ficheiro nao encontrado");
+        return 0;
+    }
+    */
+
+    /* Ideia para uma coisa
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        //Child
+        // Fechar o write do pipe 
+        close(pipe_fd[1]);
+
+        // Redirect stdin to the pipe's read end
+        dup2(pipe_fd[0], STDIN_FILENO);
+
+        // grep a procura do nome do ficheiro
+        execlp("grep", "grep", filename_to_find, (char *)NULL);
+
+        // If execlp fails
+        perror("execlp failed (grep)");
+        return 1;
+    } else {
+        // Parent 
+        // Fechar o read
+        close(pipe_fd[0]);
+
+        // Redirect stdout to the pipe's write end
+        dup2(pipe_fd[1], STDOUT_FILENO);
+
+        // Execute ls to list the directory contents
+        execlp("ls", "ls", "-l", (char *)NULL);
+
+        // If execlp fails
+        perror("execlp failed (ls)");
+        return 1;
+    }
+    */
+   return -1;
+}
+
+int addFile(Index_manager *manager, File *file, char* path){
+
+    if(get_file_fid(file) == -1)set_file_fid(file, manager->fid_counter++);
+
+    indexFileTable(manager, file); 
+
+    char str[64];
+    sprintf(str,"%s/%d", path, get_file_fid(file));
+    int fd = open(str, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if(fd == -1){
+        perror("open");
+        return -1;
+    }
+
+    ssize_t b = write(fd, file, getFileStructSize());
+    if (b == -1){
+        perror("write");
+    }else {
+        printf("Escreveu com sucesso\n");
+    }
+
+    close(fd);
+
+    return get_file_fid(file);
+}
+
 int indexFileTable(Index_manager *manager, File *file){
 
     if(manager->cacheSize >= manager->maxCacheSize){
         removeOldestFileTable(manager);
     }
+ 
 
-    set_file_fid(file, manager->fid_counter++); 
     int key = get_file_fid(file);
     g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
     manager->cacheSize++;//adiciona um no cache size

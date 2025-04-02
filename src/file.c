@@ -11,10 +11,10 @@ char* strdup(const char* s);
 
 typedef struct file{
     int fid;
-    char* title;
-    char* authors;
+    char title[200];
+    char authors[200];
     int year;
-    char* path;
+    char path[64];
 }File;
 
 int get_file_fid(File* f){
@@ -52,27 +52,20 @@ char* get_file_path(File* f){
     return NULL;
 }
 
-
-// FAZER INDEXMANAGER E METER AQUI O FID
-// Fazer um skibidi parser para dar parse das inputs
-// NAO TENHO STRING.H????
 File* create_file(char* argv[]){
     int arg_counter = 0;
     File* new_f = malloc(sizeof(File));
     new_f->fid = -1;
-    new_f->title = strdup(argv[arg_counter++]); 
-    new_f->authors = strdup(argv[arg_counter++]);
+    strncpy(new_f->title, (argv[arg_counter++]), sizeof(new_f->title)-1);
+    strncpy(new_f->authors, (argv[arg_counter++]), sizeof(new_f->authors)-1);
     new_f->year = atoi(argv[arg_counter++]);
-    new_f->path = strdup(argv[arg_counter++]);
+    strncpy(new_f->title, (argv[arg_counter++]), sizeof(new_f->title)-1);
     
     return new_f;
 }
 
 void destroy_file(File* f){
     if(!f) return;
-    free(f->title);
-    free(f->authors);
-    free(f->path);
     free(f);
     // :) 
 }
@@ -90,6 +83,10 @@ void printFile(File* file) {
     
     printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
            file->fid, file->title, file->fid, file->authors, file->year);
+}
+
+size_t getFileStructSize(){
+    return sizeof(File);
 }
 
 

@@ -16,4 +16,6 @@ void destroy_file(File* f);
 void printFileGlib(gpointer key, gpointer value, gpointer user_data);
 void printFile(File* file);
 
+size_t getFileStructSize();
+
 #endif
