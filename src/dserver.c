@@ -25,7 +25,7 @@ int main(int argc, char* argv[]){
 
 
     //TESTES
-    
+    /*
     char* args[] = {"Title", "skibidi", "2024", "/path" };
     char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
     char* args3[] = {"Title3", "skibidi2", "2025", "/path" };
@@ -51,7 +51,7 @@ int main(int argc, char* argv[]){
     deleteFile(index_manager, 2, document_folder);
 
     printFileTable(index_manager);
-
+    */
     /*
     indexFileTable(index_manager, f);
     indexFileTable(index_manager, f2);
