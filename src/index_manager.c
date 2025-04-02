@@ -25,7 +25,8 @@ Index_manager* initIndexManager(int maxCacheSize){
 
     Index_manager *index_manager = malloc(sizeof(Index_manager));
 
-    index_manager->hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)destroy_file);
+    index_manager->hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+    //index_manager->hashtable = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)destroy_file);
 
     index_manager->cacheSize = 0;
 
@@ -65,10 +66,8 @@ void removeOldestFileTable(Index_manager *manager){
 
 int deleteFile(Index_manager *manager, int fid, char* path){
 
-    File* file = getFileByFid(manager, fid);
-
     char filename_to_find[20];
-    sprintf(filename_to_find,"%s/%d", path, get_file_fid(file));
+    sprintf(filename_to_find,"%s/%d", path, fid);
     
     removeFileTable(manager, fid);//ja tem a verificacao se existe ou nao
 
@@ -188,12 +187,12 @@ int removeFileTable(Index_manager *manager, int key){
     File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
 
     if (file == NULL) {
-        printf("Error: Can not remove - File with key %d not found\n", key);
+        printf("TABLE ERROR: Can not remove File with key %d not found\n", key);
         return 0;
     }
 
     g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
-    printf("File removed from position %d\n", key);
+    printf("File removed from position %d\n", get_file_fid(file));
     manager->cacheSize--;
     return key;
 }
