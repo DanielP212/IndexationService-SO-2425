@@ -51,7 +51,7 @@ void find_lowest_value(gpointer key, gpointer value, gpointer user_data) {
     }
 }
 
-
+//Remove o ficheiro com o a key mais baixa
 void removeOldestFileTable(Index_manager *manager){
 
     int *lowest_value = NULL;
@@ -64,6 +64,8 @@ void removeOldestFileTable(Index_manager *manager){
 
 }
 
+//Delete de um ficheiro tanto da tabela como da memoria
+//Remove o ficheiro com o a key mais baixa (possivel mudanca futuramente)
 int deleteFile(Index_manager *manager, int fid, char* path){
 
     char filename_to_find[20];
@@ -95,56 +97,14 @@ int deleteFile(Index_manager *manager, int fid, char* path){
 
     }
 
-    /*Ou assim
-    if (remove(filename_to_find) == 0) {
-        printf("File successfully deleted: %s\n", filename_to_find);
-    } else {
-        perror("Ficheiro nao encontrado");
-        return 0;
-    }
-    */
-
-    /* Ideia para uma coisa
-    pid_t pid = fork();
-
-    if (pid == 0) {
-        //Child
-        // Fechar o write do pipe 
-        close(pipe_fd[1]);
-
-        // Redirect stdin to the pipe's read end
-        dup2(pipe_fd[0], STDIN_FILENO);
-
-        // grep a procura do nome do ficheiro
-        execlp("grep", "grep", filename_to_find, (char *)NULL);
-
-        // If execlp fails
-        perror("execlp failed (grep)");
-        return 1;
-    } else {
-        // Parent 
-        // Fechar o read
-        close(pipe_fd[0]);
-
-        // Redirect stdout to the pipe's write end
-        dup2(pipe_fd[1], STDOUT_FILENO);
-
-        // Execute ls to list the directory contents
-        execlp("ls", "ls", "-l", (char *)NULL);
-
-        // If execlp fails
-        perror("execlp failed (ls)");
-        return 1;
-    }
-    */
    return -1;
 }
 
-int addFile(Index_manager *manager, File *file, char* path){
+
+//Adiciona um File novo tanto a hashtable como a memoria
+int addNewFile(Index_manager *manager, File *file, char* path){
 
     if(get_file_fid(file) == -1)set_file_fid(file, manager->fid_counter++);
-
-    indexFileTable(manager, file); 
 
     char str[64];
     sprintf(str,"%s/%d", path, get_file_fid(file));
@@ -155,10 +115,14 @@ int addFile(Index_manager *manager, File *file, char* path){
     }
 
     ssize_t b = write(fd, file, getFileStructSize());
+    printf("%d", (int)b);
     if (b == -1){
         perror("write");
+        close(fd);
+        return -1;
     }else {
         printf("Escreveu com sucesso\n");
+        indexFileTable(manager, file);
     }
 
     close(fd);
@@ -166,7 +130,10 @@ int addFile(Index_manager *manager, File *file, char* path){
     return get_file_fid(file);
 }
 
+
 int indexFileTable(Index_manager *manager, File *file){
+
+    if(get_file_fid(file) == -1)set_file_fid(file, manager->fid_counter++);
 
     if(manager->cacheSize >= manager->maxCacheSize){
         removeOldestFileTable(manager);
@@ -174,13 +141,69 @@ int indexFileTable(Index_manager *manager, File *file){
  
 
     int key = get_file_fid(file);
-    g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
+    gboolean flag = g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
+    if(flag == FALSE) return 0;
     manager->cacheSize++;//adiciona um no cache size
     printf("File %s inserted on position: %d cache size atual: %d\n", get_file_title(file), get_file_fid(file), manager->cacheSize);
 
     return key;
 
 }
+
+//Quando se quer usar um ficheiro esta funcao procura na hashtable se nao estiver procura em memoria, adiciona na hashtable e retorna
+//o ficheiro mantem o seu fid antigo como chave (NULL - se der erro)
+File* useExistingFile(Index_manager *manager, int key, char* path){
+    
+    File* file;
+
+    file = getFileByFid(manager, key);
+    if(file == NULL){//se nao estiver na hashtable
+
+        file = getExistingFile(key, path);
+        if(file == NULL){
+            perror("Erro ao carregar ficheiro:");
+            return NULL;
+        }
+        if(indexFileTable(manager, file) == 0) return NULL;
+        return file;
+    }
+    return file;
+}
+
+//funcao para ir aos ficheiros buscar uma struct File especifica (NULL- se der erro)
+File* getExistingFile(int key, char* path){
+
+    char str[64];
+    sprintf(str,"%s/%d", path, key);
+        
+    if(access(str, F_OK) == -1){//F_OK ou 0 checks if the file exists
+        perror("O ficheiro nao existe em memoria.");
+        return NULL;
+    }
+
+    int fd = open(str, O_RDONLY);
+    if(fd == -1){//Verificar se abriu
+        perror("falha ao abrir o ficheiro");
+        return NULL;
+    }
+    
+    File * file = malloc(getFileStructSize());//alocar memoria para um novo ficheiro
+
+    size_t r = read(fd, file, getFileStructSize());
+    if(r == -1){
+        perror("read");
+        close(fd);
+        return NULL;
+    }
+        
+    close(fd);
+    return file;
+
+}
+
+
+
+
 
 int removeFileTable(Index_manager *manager, int key){
     //verificar se existe

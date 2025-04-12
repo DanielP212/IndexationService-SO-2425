@@ -20,9 +20,12 @@ void printFileTable(Index_manager* manager);
 
 void freeIndexManager(Index_manager* manager);
 
-int addFile(Index_manager *manager, File *file, char* path);
+int addNewFile(Index_manager *manager, File *file, char* path);
 
 int deleteFile(Index_manager *manager, int fid, char* path);
+
+File* useExistingFile(Index_manager *manager, int key, char* path);
+File* getExistingFile(int key, char* path);
 
 #endif
 

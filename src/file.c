@@ -64,6 +64,18 @@ File* create_file(char* argv[]){
     return new_f;
 }
 
+File* create_copyFile(File * file){
+    
+    File* new_f = malloc(sizeof(File));
+    new_f->fid = -1;
+    strncpy(new_f->title, file->title, sizeof(new_f->title)-1);
+    strncpy(new_f->authors, file->authors, sizeof(new_f->authors)-1);
+    new_f->year = file->year;
+    strncpy(new_f->title, file->title, sizeof(new_f->title)-1);
+    
+    return new_f;
+}
+
 void destroy_file(File* f){
     if(!f) return;
     free(f);
