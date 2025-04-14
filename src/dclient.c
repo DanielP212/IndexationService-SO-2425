@@ -28,6 +28,12 @@ void write_to_pipe(char* message){
 }
 
 int main(int argc, char* argv[]){
+    
+    int pid = (int)getpid();
+   
+    mkfifo(, 0666);
+    
+    
     if(argc < 2) {
         printf("Sem argumentos! Usa -h\n");
         return 0;
@@ -48,7 +54,7 @@ int main(int argc, char* argv[]){
 
         write_to_pipe(pipe_send);
         return 0;
-
+    
     } else if(!strcmp(argv[1], "-c") || !strcmp(argv[1], "-d") || !strcmp(argv[1], "-s")){
         if(argc < 3){
             perror("Insuficientes argumentos para realizar a operacao!");

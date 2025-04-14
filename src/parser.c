@@ -13,7 +13,7 @@ Operation whatoperation(char* arg){
 }
 
 
-Operation parse_msg(char* msg, char* fields[]){
+Operation parse_msg(char* msg, char* fields[], int* final_counter){
     int counter = 0;
     char* aux = malloc(strlen(msg)+1);
     strcpy(aux,msg);
@@ -26,6 +26,7 @@ Operation parse_msg(char* msg, char* fields[]){
         while(aux != NULL){
             fields[counter++] = strdup(strsep(&aux, "|"));
         }
+        &final_counter = counter;
     }
     if(aux) free(aux); // nao lembro se necessario
     printf("OPERATION: %d\n", optype);

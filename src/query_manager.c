@@ -26,6 +26,7 @@ typedef struct query{
     int argc;
     char** argv;
     Operation op_type;
+    int requester_pid;
 } Query;
 
 
@@ -52,12 +53,15 @@ Query* create_query(char* msg){
         printf("Attempted to initialize Query with NULL message. Are you sure this behaviour is intended?\n");
         return NULL;
     }
+
     Query* new_query = malloc(sizeof(Query));
     char** fields = malloc(sizeof(char*) * 10);
     for(int i = 0; i < 10; i++) fields[i] = NULL;
+    int counter = 0;
     new_query->argc = 10;
-    new_query->op_type = parse_msg(msg, fields);
+    new_query->op_type = parse_msg(msg, fields, &counter);
     new_query->argv = fields;
+    new_query->requester_pid = atoi(fields[counter]);
     return new_query;
 }
 
@@ -74,6 +78,10 @@ void destroy_query(Query* q){
 
 Operation get_query_operation(Query* q){
     return q->op_type;
+}
+
+int get_query_requesterPID(Query* q){
+    return q->requester_pid;
 }
 
 // FUNCTION TO SOLVE A QUERY
@@ -215,18 +223,22 @@ int solve_search_query_l(Index_manager* im, char* argv[]){
 int* solve_search_query_s(Index_manager* im, char* argv[]){
     
     int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
-    
-
-
-
+    list_files_with_keyword(im, argv[1],results, argv[2]);
     return results;
     
+}
+
+void send_Search_Query_Results_To_RequesterFIFO(int* results, int requester_fd){
+    
+    for(int i = 0; results[i] != -1; i++){
+        write
+    }
 }
 
 
 
 // FUNCTION TO SOLVE A QUERY
-void solve_query(Query* query, Index_manager* im){
+void solve_query(Query* query, Index_manager* im, int req_fd){
     if(!query) return;
 
     Operation op = query->op_type;
@@ -244,10 +256,14 @@ void solve_query(Query* query, Index_manager* im){
             break;
 
         case SEARCH:
-            int search_type = (query->op_type == LIST ? 1 : 2);
-            if(search_type==1) solve_search_query_l(im,query->argv);
-            if(search_type==2) solve_search_query_s(im,query->argv);
-        
+            int search_type = (query->op_type == SEARCH ? 1 : 2);
+            if(search_type==1){
+                solve_search_query_l(im,query->argv);
+            }
+            if(search_type==2){
+                int* results = solve_search_query_s(im,query->argv);
+                send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
+            }
             break;
 
         case LIST:
@@ -263,7 +279,7 @@ void solve_query(Query* query, Index_manager* im){
     } 
 }
 
-/* backup
+/* Versao da função corrigida pra numero de procs menor q numero de files indexados, e utilizando so exec
 void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int nr_procs){
     int remaining_files = 0;
     int file_number = get_fid_counter(im);
@@ -276,9 +292,12 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     int final_pipe_fds[2];
     
     
-
+    
     if(file_number % nr_procs != 0) remaining_files = file_number - (files_per_proc * nr_procs);
-
+    if(file_number <= nr_procs){ 
+        nr_procs = file_number;
+        files_per_proc = 1;
+    }
 
     if(pipe(final_pipe_fds) < 0){
         printf("Erro ao abrir o pipe na query de procura com varios processos!!!");
@@ -299,27 +318,32 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
                 File* file = getFileByFid(im, fid_to_search);
                 char* path = strdup(get_file_path(file));
-                sprintf(command, "grep -c %s", path);
-                free(path);
 
-                dup2(pipe_fds[1], 1);
-                if(pipe(pipe_fds) < 0) continue; //talvez meter mensagem de erro
-                system_result = system(command);
                 
-                if(!system_result){
-                    int count = read(pipe_fds[0], result, sizeof(result) - 1);
-                    result[count] = '\0';
-                    int final_result = atoi(result);
-                    
-                    if(final_result){
-                        write(final_pipe_fds[1], final_result, sizeof(final_result));
-                    }
-
+                if(pipe(pipe_fds) < 0) continue; //talvez meter mensagem de erro
+                dup2(pipe_fds[1], 1);
+                
+                pid_t tmpPid;
+                int status;
+                if((tmpPid = fork()) == 0){
+                    execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, path, NULL);
+                    printf("Problema ao execuatar grep nas pesquisa concorrente!!!");
+                    _exit(-1);
                 }
+                else{
+                    waitpid(tmpPid, &status, 0);
+                    if(WIFEXITED(status)){
+                        int count = read(pipe_fds[0], result, sizeof(result) - 1);
+                        result[count] = '\0';
+                        int final_result = atoi(result);
+                        if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
+                    }
+                }
+                
+                free(path);
+                close(pipe_fds[0]);
+                close(pipe_fds[1]);
             }
-
-            close(pipe_fds[0]);
-            close(pipe_fds[1]);
         }
         else pids[i] = pid;
     }

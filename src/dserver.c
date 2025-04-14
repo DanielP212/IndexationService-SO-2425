@@ -114,13 +114,21 @@ int main(int argc, char* argv[]){
         }
     } else {
         // Pai
+        //tá errado, o pai vai fechar quando ja n houver nada no ficheiro
         Index_manager* index_manager = initIndexManager(cache_size, document_folder);
         close(fildes[1]);
         char res[MAX_READ];
         while(read(fildes[0], res, MAX_READ) > 0){
             printf("PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
-            //print_Query(q);
+            print_Query(q);
+            q = NULL;
+
+            int requester_pid = get_query_requesterPID(q);
+            char* path_to_requester[22]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
+            sprintf(path_to_requester, "tmp/dclient_%d", requester_pid);
+            int requester_fifo = open(path_to_requester, O_WRONLY);
+
             solve_query(q, index_manager);
             //printFileTable(index_manager);
         }
