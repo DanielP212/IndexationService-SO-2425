@@ -20,11 +20,11 @@ Operation parse_msg(char* msg, char* fields[]){
 
     // parse operation
     char* op;
-    op = strsep(&aux, "<>");
+    op = strsep(&aux, "|");
     Operation optype = whatoperation(op);
     if(optype != INVALID){
         while(aux != NULL){
-            fields[counter++] = strdup(strsep(&aux, "<>"));
+            fields[counter++] = strdup(strsep(&aux, "|"));
         }
     }
     if(aux) free(aux); // nao lembro se necessario

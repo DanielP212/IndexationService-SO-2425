@@ -13,6 +13,7 @@ typedef struct index_manager{
     GHashTable *hashtable;
     int maxCacheSize;
     int cacheSize;
+    char* document_folder;
     
 }Index_manager;
 
@@ -21,7 +22,7 @@ void free_key(gpointer key) {
 }
 
 
-Index_manager* initIndexManager(int maxCacheSize){
+Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
 
     Index_manager *index_manager = malloc(sizeof(Index_manager));
 
@@ -31,16 +32,21 @@ Index_manager* initIndexManager(int maxCacheSize){
     index_manager->cacheSize = 0;
 
     index_manager->fid_counter = 0;
+    index_manager->document_folder = strdup(document_folder);
 
     index_manager->maxCacheSize = maxCacheSize;
 
     int fd = open("metaInfo.txt", O_WRONLY);
-
+    
 
     printf("Index manager initialized.\n");
     
     return index_manager;
 }
+char* get_document_folder(Index_manager* im){
+    return strdup(im->document_folder);
+}
+
 
 void find_lowest_value(gpointer key, gpointer value, gpointer user_data) {
     int **lowest_value = (int **)user_data;
@@ -81,7 +87,7 @@ int deleteFile(Index_manager *manager, int fid, char* path){
         execlp("rm", "rm", filename_to_find, (char *)NULL);
 
         //se falhar erro
-        perror("Error executing rm");
+        printf("Error executing rm");
         return 1;
     } else {
         // Parent
@@ -110,14 +116,14 @@ int addNewFile(Index_manager *manager, File *file, char* path){
     sprintf(str,"%s/%d", path, get_file_fid(file));
     int fd = open(str, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if(fd == -1){
-        perror("open");
+        printf("open");
         return -1;
     }
 
     ssize_t b = write(fd, file, getFileStructSize());
     printf("%d", (int)b);
     if (b == -1){
-        perror("write");
+        printf("write");
         close(fd);
         return -1;
     }else {
@@ -161,7 +167,7 @@ File* useExistingFile(Index_manager *manager, int key, char* path){
 
         file = getExistingFile(key, path);
         if(file == NULL){
-            perror("Erro ao carregar ficheiro:");
+            printf("Erro ao carregar ficheiro:");
             return NULL;
         }
         if(indexFileTable(manager, file) == 0) return NULL;
@@ -177,13 +183,13 @@ File* getExistingFile(int key, char* path){
     sprintf(str,"%s/%d", path, key);
         
     if(access(str, F_OK) == -1){//F_OK ou 0 checks if the file exists
-        perror("O ficheiro nao existe em memoria.");
+        printf("O ficheiro nao existe em memoria.");
         return NULL;
     }
 
     int fd = open(str, O_RDONLY);
     if(fd == -1){//Verificar se abriu
-        perror("falha ao abrir o ficheiro");
+        printf("falha ao abrir o ficheiro");
         return NULL;
     }
     
@@ -191,7 +197,7 @@ File* getExistingFile(int key, char* path){
 
     size_t r = read(fd, file, getFileStructSize());
     if(r == -1){
-        perror("read");
+        printf("read");
         close(fd);
         return NULL;
     }

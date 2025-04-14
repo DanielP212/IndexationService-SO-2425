@@ -43,7 +43,7 @@ int main(int argc, char* argv[]){
         //separador bem fancy porque sim
         //bite me
         // :)
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s<>%s<>%s", 
+        snprintf(pipe_send, MAX_WRITE, "%s|%s|%s|%s|%s", 
                 argv[1], argv[2], argv[3], argv[4], argv[5]);
 
         write_to_pipe(pipe_send);
@@ -56,7 +56,7 @@ int main(int argc, char* argv[]){
         }
         char pipe_send[MAX_WRITE];
 
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s",
+        snprintf(pipe_send, MAX_WRITE, "%s|%s",
                 argv[1], argv[2]);
 
         write_to_pipe(pipe_send);
@@ -68,7 +68,7 @@ int main(int argc, char* argv[]){
         }
         char pipe_send[MAX_WRITE];
         
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s",
+        snprintf(pipe_send, MAX_WRITE, "%s|%s|%s",
                 argv[1], argv[2], argv[3]);
 
         write_to_pipe(pipe_send);

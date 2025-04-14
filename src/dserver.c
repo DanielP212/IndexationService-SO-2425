@@ -114,13 +114,15 @@ int main(int argc, char* argv[]){
         }
     } else {
         // Pai
+        Index_manager* index_manager = initIndexManager(cache_size, document_folder);
         close(fildes[1]);
         char res[MAX_READ];
         while(read(fildes[0], res, MAX_READ) > 0){
-            //printf("PARENT RECEIVES: %s\n", res);
+            printf("PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
             print_Query(q);
-            q = NULL;
+            solve_query(q, index_manager);
+            printFileTable(index_manager);
         }
     }
     
