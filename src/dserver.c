@@ -131,7 +131,7 @@ int main(int argc, char* argv[]){
             int requester_fifo = open(path_to_requester, O_WRONLY);
 
             solve_query(q, index_manager, requester_fifo);
-            printFileTable(index_manager);
+            //printFileTable(index_manager);
         }
     }
     

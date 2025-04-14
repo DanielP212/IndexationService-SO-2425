@@ -37,12 +37,13 @@ int solve_add_query(Index_manager* im, Query* q){
 }
 
 int solve_remove_query(Index_manager* im, Query* q){
-    int key = atoi(q->argv[1]);
+    int key = atoi(q->argv[0]);
+    printf("Key to remove: %d\n", key);
     if(key <= 0){
         printf("Attemped a remove to an invalid key! Are you sure this behaviour is intended?\n");
         return -1;
     }
-    int removed_from = removeFileTable(im, key);
+    int removed_from = deleteFile(im, key, get_document_folder(im));
     return removed_from;
 }
 
@@ -67,6 +68,7 @@ Query* create_query(char* msg){
 void destroy_query(Query* q){
     if(!q){
         printf("Attemped to destroy NULL query. Are you sure this behaviour is intended?\n");
+        return;
     }
 
     for(int i = 0; i < q->argc; i++) free(q->argv[i]);

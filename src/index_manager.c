@@ -96,6 +96,7 @@ int deleteFile(Index_manager *manager, int fid, char* path){
         waitpid(pid, &status, 0);
 
         if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            printf("Removed file with key: %d\n", fid);
             return fid;  // Success, rm executed successfully
         } else {
             return -1;  // Failure, rm did not execute successfully
@@ -183,7 +184,7 @@ File* getExistingFile(int key, char* path){
     sprintf(str,"%s/%d", path, key);
         
     if(access(str, F_OK) == -1){//F_OK ou 0 checks if the file exists
-        printf("O ficheiro nao existe em memoria.");
+        printf("[ ERROR ] O ficheiro nao existe em memoria.");
         return NULL;
     }
 
@@ -216,12 +217,12 @@ int removeFileTable(Index_manager *manager, int key){
     File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
 
     if (file == NULL) {
-        printf("TABLE ERROR: Can not remove File with key %d not found\n", key);
+        printf("[ CACHE ]File to remove (key %d) not found in CACHE!\n", key);
         return 0;
     }
 
     g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
-    printf("File removed from position %d\n", get_file_fid(file));
+    printf("[ CACHE ] File removed from position %d\n", get_file_fid(file));
     manager->cacheSize--;
     return key;
 }
@@ -247,7 +248,7 @@ File* getFileByFid(Index_manager* manager, int key){
     File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
 
     if (file == NULL) {
-        printf("Error: File with key %d not found\n", key);
+        printf("[ ERROR ]: File with key %d not found\n", key);
         return NULL;
     }
 
