@@ -19,28 +19,33 @@ print_failed()
     echo -e "[ ${RED}FAILED${RESET} ] $1 [ ${RED}FAILED${RESET} ]"
 }
 
-
+print_sucess()
+{
+    echo -e "[ ${GREEN}DONE${RESET} ] $1 [ ${GREEN}DONE${RESET} ]"
+}
 
 
 echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Now starting File adding Tests [ ${CYAN}ANNOUNCEMENT${RESET} ]"
 
-pwd
 
 COUNT=0
 while IFS=$'\t' read -r filename title year authors; do
     COUNT=$((COUNT + 1))
-
-    .bin/dclient -a "$title" "$authors" "$year" "$filename"
+    ./bin/dclient -a "$title" "$authors" "$year" "$filename"
 
     if [ ! -f "${DOC_DIR}/${COUNT}" ]; then
         print_failed "File ${COUNT} not added"
+        continue
     fi
 
-    OUTPUT=$(./testsfile 0 "$COUNT" "$DOC_DIR" "$title" "$authors" "$year" "$filename")
+    OUTPUT=$(./bin/testsfile 0 "$COUNT" "$DOC_DIR" "$title" "$authors" "$year" "$filename")
     exit_code=$?
     if [ "$exit_code" -ne 0 ]; then
         print_failed "File $COUNT has wrong contents"
         echo -e "$OUTPUT"
+    else
+        print_sucess "File $COUNT added correctly!"
     fi
+
 
 done < <(tail -n +2 "Gcatalog.tsv")

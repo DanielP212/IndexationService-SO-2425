@@ -10,9 +10,7 @@
 
 int main(int argc, char* argv[]){
     if(atoi(argv[1]) == 0) {
-        return runfilecontent(*argv[1]);
-        
+        return runfilecontent(&argv[1]);
     }
-    
 }
 
