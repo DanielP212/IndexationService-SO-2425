@@ -4,12 +4,21 @@ CFLAGS = -Wall -g -Iinclude `pkg-config --cflags glib-2.0`
 LDFLAGS = `pkg-config --libs glib-2.0`
 
 SRC = $(wildcard src/*.c)
+TESTS = $(src/testsfile.c src/filecontenttest.c)
+
 SERVER_SRC = $(filter-out src/dclient.c, $(SRC))
 CLIENT_SRC = $(filter-out src/dserver.c, $(SRC))
 SERVER_OBJ = $(patsubst src/%.c, obj/%.o, $(SERVER_SRC))
 CLIENT_OBJ = $(patsubst src/%.c, obj/%.o, $(CLIENT_SRC))
 
+TESTS_SRC = $(filter-out src/dclient.c src/dserver.c, $(SRC))
+TESTS_OBJ = $(patsubst src/%.c, obj/%.o, $(TESTS_SRC))
+
+
 all: folders dserver dclient
+
+test: testsfile
+testsfile: bin/testsfile
 
 objects: $(OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -28,8 +37,13 @@ bin/dserver: $(SERVER_OBJ)
 bin/dclient: $(CLIENT_OBJ)
 	$(CC) $(CFLAGS)  $(LDFLAGS) $^ -o $@
 
+bin/testsfile: $(TESTS_OBJ)
+	$(CC) $(CFLAGS)  $(LDFLAGS) $^ -o $@
+
 obj/%.o: src/%.c | obj
 	$(CC) $(CFLAGS) -c $< -o $@
+
+
 
 
 clean:
