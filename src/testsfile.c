@@ -9,7 +9,9 @@
 #include "filecontenttest.h"
 
 int main(int argc, char* argv[]){
-    if(atoi(argv[1]) == 0) {
+    int testtype = atoi(argv[1]);
+    if(testtype == 0) return 1;
+    if(testtype == 1) {
         return runfilecontent(&argv[1]);
     }
 }

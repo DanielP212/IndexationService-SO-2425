@@ -6,12 +6,16 @@ if [ "$#" -ne 1 ]; then
 fi
 
 
+RED="\033[0;31m"
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 CYAN="\033[0;36m"
 RESET="\033[0m"
 
 DOC_DIR="$1"
+TOTAL_FAILED=0
+TOTAL_DONE=0
+TOTAL_TESTS=0
 
 # MESSAGE
 print_failed()
@@ -25,8 +29,8 @@ print_sucess()
 }
 
 
+# FILE ADDING TESTS #
 echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Now starting File adding Tests [ ${CYAN}ANNOUNCEMENT${RESET} ]"
-
 
 COUNT=0
 while IFS=$'\t' read -r filename title year authors; do
@@ -35,6 +39,7 @@ while IFS=$'\t' read -r filename title year authors; do
 
     if [ ! -f "${DOC_DIR}/${COUNT}" ]; then
         print_failed "File ${COUNT} not added"
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
         continue
     fi
 
@@ -42,10 +47,36 @@ while IFS=$'\t' read -r filename title year authors; do
     exit_code=$?
     if [ "$exit_code" -ne 0 ]; then
         print_failed "File $COUNT has wrong contents"
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
         echo -e "$OUTPUT"
     else
         print_sucess "File $COUNT added correctly!"
+        TOTAL_DONE=$((TOTAL_DONE + 1))
     fi
-
-
 done < <(tail -n +2 "Gcatalog.tsv")
+
+# FILE REMOVAL TESTS #
+# Attempts to remove files 50 to 100 #
+REMOVAL_COUNT=50
+while [ $REMOVAL_COUNT -ne 101 ]; do
+    ./bin/dclient -d "$REMOVAL_COUNT"
+
+    if [ -f "${DOC_DIR}/${REMOVAL_COUNT}" ]; then
+        print_failed "File $REMOVAL_COUNT was not removed."
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
+    else
+        print_sucess "File $REMOVAL_COUNT removed correctly!"
+        TOTAL_DONE=$((TOTAL_DONE + 1))
+    fi
+    REMOVAL_COUNT=$((REMOVAL_COUNT + 1))
+
+done
+
+echo ----------------------------------------------------------------------
+
+print_failed "$TOTAL_FAILED Tests"
+print_sucess "$TOTAL_DONE Tests"
+
+
+
+
