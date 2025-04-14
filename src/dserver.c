@@ -126,7 +126,7 @@ int main(int argc, char* argv[]){
             q = NULL;
 
             int requester_pid = get_query_requesterPID(q);
-            char* path_to_requester[PATHSIZE]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
+            char path_to_requester[PATHSIZE]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
             sprintf(path_to_requester, "tmp/dclient_%d", requester_pid);
             int requester_fifo = open(path_to_requester, O_WRONLY);
 

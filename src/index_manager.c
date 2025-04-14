@@ -81,7 +81,7 @@ int deleteFile(Index_manager *manager, int fid, char* path){
 
     pid_t pid;
 
-    if (pid = fork() == 0) {
+    if ((pid = fork()) == 0) {
         // Child 
         //remover o ficheiro no caminho
         execlp("rm", "rm", filename_to_find, (char *)NULL);

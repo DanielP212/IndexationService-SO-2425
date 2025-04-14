@@ -56,11 +56,11 @@ void display_Query_Results(int fifo, Operation op_type){
             int read_file = 0;
             printf("Os identificadores dos ficheiros contendo a palavra chave são:\n");
             //ta errado pq o pai pode demorar a escrever os resultados.
-            while((read(fifo, &read_file, sizeof(int))) > 0) printf(("%d\n", read_file));
+            while((read(fifo, &read_file, sizeof(int))) > 0) printf("%d\n", read_file);
         break;
 
     default:
-        perror("Retorno do resultado tem operação não conhecida")
+        perror("Retorno do resultado tem operação não conhecida");
         break;
     }
 }

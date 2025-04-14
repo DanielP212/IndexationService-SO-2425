@@ -134,16 +134,14 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
     return final_result;
 }
 
-
+//alterar pra processos pai de execl esperarem n sei se e possivel
 void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int nr_procs){
     int remaining_files = 0;
     int file_number = get_fid_counter(im);
     int files_per_proc = file_number / nr_procs;
     pid_t pid = 0;
-    pid_t pids[nr_procs] = {0};
-    pid_t waiting_pid = 0;
+    pid_t pids[nr_procs];
     int status;
-    char* command[COMMANDSIZE] = {0};
     int final_pipe_fds[2];
     
     
@@ -169,7 +167,6 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
             for(int k = 0; k < end_fid; k++){
                 int fid_to_search = k + start_fid;
                 int pipe_fds[2];
-                int system_result;
 
                 File* file = getFileByFid(im, fid_to_search);
                 char* path = strdup(get_file_path(file));
@@ -188,6 +185,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 else{
                     waitpid(tmpPid, &status, 0);
                     if(WIFEXITED(status)){
+                        char result[MAX_OUTPUT_RESULT];
                         int count = read(pipe_fds[0], result, sizeof(result) - 1);
                         result[count] = '\0';
                         int final_result = atoi(result);
@@ -224,7 +222,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
 int solve_search_query_l(Index_manager* im, char* argv[]){
     int result = 0;
-    result = number_of_lines_with_keyword_in_file(im, argv[2], atoi(argv[1]));//keyword, key
+    result = number_of_lines_with_keyword_in_file(im, argv[3], atoi(argv[2]));//keyword, key
     return result;
 }
 
@@ -232,7 +230,7 @@ int solve_search_query_l(Index_manager* im, char* argv[]){
 int* solve_search_query_s(Index_manager* im, char* argv[]){
     
     int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
-    list_files_with_keyword(im, argv[1],results, argv[2]);
+    list_files_with_keyword(im, argv[1], results, atoi(argv[2]));
     return results;
     
 }
@@ -240,7 +238,6 @@ int* solve_search_query_s(Index_manager* im, char* argv[]){
 void send_Search_Query_Results_To_RequesterFIFO(int* results, int requester_fd){
     
     for(int i = 0; results[i] != -1; i++){
-        write
     }
 }
 
