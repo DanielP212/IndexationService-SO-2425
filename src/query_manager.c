@@ -138,15 +138,19 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     int file_number = get_fid_counter(im);
     int files_per_proc = file_number / nr_procs;
     pid_t pid = 0;
-    pid_t pids[nr_procs];
+    pid_t pids[nr_procs] = {0};
+    pid_t waiting_pid = 0;
     int status;
-    char command[COMMANDSIZE] = {0};
+    char* command[COMMANDSIZE] = {0};
     int final_pipe_fds[2];
     
     
-
+    
     if(file_number % nr_procs != 0) remaining_files = file_number - (files_per_proc * nr_procs);
-
+    if(file_number <= nr_procs){ 
+        nr_procs = file_number;
+        files_per_proc = 1;
+    }
 
     if(pipe(final_pipe_fds) < 0){
         printf("Erro ao abrir o pipe na query de procura com varios processos!!!");
@@ -162,37 +166,42 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
             for(int k = 0; k < end_fid; k++){
                 int fid_to_search = k + start_fid;
+                int pipe_fds[2];
+                int system_result;
 
                 File* file = getFileByFid(im, fid_to_search);
-                if(!file){
-                    return;
-                }
                 char* path = strdup(get_file_path(file));
-                sprintf(command, "grep -c %s", path);
-                free(path);
 
-                FILE* fp = popen(command, "r");
-                int fd = fileno(fp);
                 
+                if(pipe(pipe_fds) < 0) continue; //talvez meter mensagem de erro
+                dup2(pipe_fds[1], 1);
                 
-                char result[MAX_OUTPUT_RESULT] = {0};
-                read(fd, result, sizeof(result) - 1);
-                result[MAX_OUTPUT_RESULT] = '\0';
-                int final_result = atoi(result);
+                pid_t tmpPid;
+                int status;
+                if((tmpPid = fork()) == 0){
+                    execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, path, NULL);
+                    printf("Problema ao execuatar grep nas pesquisa concorrente!!!");
+                    _exit(-1);
+                }
+                else{
+                    waitpid(tmpPid, &status, 0);
+                    if(WIFEXITED(status)){
+                        int count = read(pipe_fds[0], result, sizeof(result) - 1);
+                        result[count] = '\0';
+                        int final_result = atoi(result);
+                        if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
+                    }
+                }
                 
-                //escreve o real valor binario logo o pai pode ler diretamente
-                if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
-
-                pclose(fp);
-                
+                if(path)free(path);
+                close(pipe_fds[0]);
+                close(pipe_fds[1]);
             }
-            
-            _exit(0);
         }
         else pids[i] = pid;
     }
     
-    //espera que todos os processos filhos tenham acabado o trabalho
+    //espera ordenada pra receber os resultados de forma ordenada (nao obrigatorio)
     for(int j = 0; j < nr_procs; j++){
         waitpid(pids[j], &status, 0);
         if(!WIFEXITED(status)) printf("O processo filho com pid %d não executou corretamente!!!", pids[j]);
@@ -206,9 +215,9 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     results[result_index] = -1;
     close(final_pipe_fds[0]);
     close(final_pipe_fds[1]);
-
-    return;
+    
 }
+
 
 
 int solve_search_query_l(Index_manager* im, char* argv[]){
@@ -254,21 +263,16 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             break;
 
         case SEARCH:
-            int search_type = (query->op_type == SEARCH ? 1 : 2);
-            if(search_type==1){
-                solve_search_query_l(im,query->argv);
-            }
-            if(search_type==2){
-                int* results = solve_search_query_s(im,query->argv);
-                send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
-            }
+            int* results = solve_search_query_s(im, query->argv);
+            send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
+            
             break;
 
         case LIST:
             printf("VOU FAZER UMA LISTAGEM\n");
-            int search_type1 = (query->op_type == LIST ? 1 : 2);
-            if(search_type1==1) solve_search_query_l(im,query->argv);
-            if(search_type1==2) solve_search_query_s(im,query->argv);
+            int result = solve_search_query_l(im, query->argv);
+            write(req_fd, &result, sizeof(int));
+           
             break;
 
         default:
@@ -357,5 +361,86 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     
 }
 
+
+
+
+
+
+void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int nr_procs){
+    int remaining_files = 0;
+    int file_number = get_fid_counter(im);
+    int files_per_proc = file_number / nr_procs;
+    pid_t pid = 0;
+    pid_t pids[nr_procs];
+    int status;
+    char command[COMMANDSIZE] = {0};
+    int final_pipe_fds[2];
+    
+    
+
+    if(file_number % nr_procs != 0) remaining_files = file_number - (files_per_proc * nr_procs);
+
+
+    if(pipe(final_pipe_fds) < 0){
+        printf("Erro ao abrir o pipe na query de procura com varios processos!!!");
+    }
+
+    //estou a assumir q os fids comecam no 1 e n no 0
+    for(int i = 0; i < nr_procs; i++){
+        if((pid = fork()) == 0){
+            int start_fid = i * files_per_proc + 1;
+            int end_fid = start_fid + files_per_proc - 1;
+
+            if(remaining_files != 0 && i+1 == nr_procs) end_fid += remaining_files;
+
+            for(int k = 0; k < end_fid; k++){
+                int fid_to_search = k + start_fid;
+
+                File* file = getFileByFid(im, fid_to_search);
+                if(!file){
+                    return;
+                }
+                char* path = strdup(get_file_path(file));
+                sprintf(command, "grep -c %s", path);
+                free(path);
+
+                FILE* fp = popen(command, "r");
+                int fd = fileno(fp);
+                
+                
+                char result[MAX_OUTPUT_RESULT] = {0};
+                read(fd, result, sizeof(result) - 1);
+                result[MAX_OUTPUT_RESULT] = '\0';
+                int final_result = atoi(result);
+                
+                //escreve o real valor binario logo o pai pode ler diretamente
+                if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
+
+                pclose(fp);
+                
+            }
+            
+            _exit(0);
+        }
+        else pids[i] = pid;
+    }
+    
+    //espera que todos os processos filhos tenham acabado o trabalho
+    for(int j = 0; j < nr_procs; j++){
+        waitpid(pids[j], &status, 0);
+        if(!WIFEXITED(status)) printf("O processo filho com pid %d não executou corretamente!!!", pids[j]);
+    }
+
+    int result_index = 0;
+    int fid;
+    while(read(final_pipe_fds[0], &fid, sizeof(fid)) > 0)
+        results[result_index++] = fid;
+
+    results[result_index] = -1;
+    close(final_pipe_fds[0]);
+    close(final_pipe_fds[1]);
+
+    return;
+}
 
 */

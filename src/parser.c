@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "parser.h"
-
+#include "operations.h"
 
 Operation whatoperation(char* arg){
     char* oparr[] = {"-a", "-c", "-d", "-s", "-l"};
@@ -26,7 +26,7 @@ Operation parse_msg(char* msg, char* fields[], int* final_counter){
         while(aux != NULL){
             fields[counter++] = strdup(strsep(&aux, "|"));
         }
-        &final_counter = counter;
+        (&final_counter) = counter;
     }
     if(aux) free(aux); // nao lembro se necessario
     printf("OPERATION: %d\n", optype);

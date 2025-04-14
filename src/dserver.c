@@ -12,6 +12,7 @@
 #define FIFO "tmp/dfifo"
 #define MAX_READ 512
 #define MAXFILENUMBER 1000 //usado no search para um array de resultados(pode ser no maximo o numero de ficheiros), posso alterar pra ser dinamico mas n sei se e muito util?
+#define PATHSIZE 22 //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
 
 //nao tirem isto nao consigo usar o make
 //gcc src/dserver.c src/index_manager.c src/file.c src/query_manager.c src/parser.c $(pkg-config --cflags --libs glib-2.0) -Iinclude
@@ -125,11 +126,11 @@ int main(int argc, char* argv[]){
             q = NULL;
 
             int requester_pid = get_query_requesterPID(q);
-            char* path_to_requester[22]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
+            char* path_to_requester[PATHSIZE]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
             sprintf(path_to_requester, "tmp/dclient_%d", requester_pid);
             int requester_fifo = open(path_to_requester, O_WRONLY);
 
-            solve_query(q, index_manager);
+            solve_query(q, index_manager, requester_fifo);
             printFileTable(index_manager);
         }
     }
