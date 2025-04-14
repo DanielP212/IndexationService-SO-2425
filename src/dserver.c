@@ -25,9 +25,9 @@ int main(int argc, char* argv[]){
 
 
     //TESTES
-    
+    /*
     char* args[] = {"Title", "skibidi", "2024", "/path" };
-    char* args2[] = {"Title2", "skibidi2", "2025", "/path" };
+    char* args2[] = {"Title2", "skibidi2", "2025", "/path2" };
     char* args3[] = {"Title3", "skibidi2", "2025", "/path" };
     char* args4[] = {"Title4", "skibidi2", "2025", "/path" };
     char* args5[] = {"Title5", "skibidi2", "2025", "/path" };
@@ -42,17 +42,25 @@ int main(int argc, char* argv[]){
 
     Index_manager* index_manager = initIndexManager(cache_size);
     
-    addFile(index_manager, f, document_folder);
-    addFile(index_manager, f2, document_folder);
-    addFile(index_manager, f3, document_folder);
-    addFile(index_manager, f4, document_folder);
-    addFile(index_manager, f5, document_folder);
-    addFile(index_manager, f6, document_folder);
-
-    deleteFile(index_manager, 0, document_folder);
+    addNewFile(index_manager, f, document_folder);
+    addNewFile(index_manager, f2, document_folder);
+    addNewFile(index_manager, f3, document_folder);
+    addNewFile(index_manager, f4, document_folder);
+    addNewFile(index_manager, f5, document_folder);
+    addNewFile(index_manager, f6, document_folder);
 
     printFileTable(index_manager);
-    
+
+    removeFileTable(index_manager, 1);
+
+    printFileTable(index_manager);
+
+    useExistingFile(index_manager, 1, document_folder);
+
+    //deleteFile(index_manager, 0, document_folder);
+
+    printFileTable(index_manager);
+    */
     /*
     indexFileTable(index_manager, f);
     indexFileTable(index_manager, f2);
@@ -107,10 +115,11 @@ int main(int argc, char* argv[]){
     } else {
         // Pai
         //tá errado, o pai vai fechar quando ja n houver nada no ficheiro
+        Index_manager* index_manager = initIndexManager(cache_size, document_folder);
         close(fildes[1]);
         char res[MAX_READ];
         while(read(fildes[0], res, MAX_READ) > 0){
-            //printf("PARENT RECEIVES: %s\n", res);
+            printf("PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
             print_Query(q);
             q = NULL;
@@ -120,6 +129,8 @@ int main(int argc, char* argv[]){
             sprintf(path_to_requester, "tmp/dclient_%d", requester_pid);
             int requester_fifo = open(path_to_requester, O_WRONLY);
 
+            solve_query(q, index_manager);
+            printFileTable(index_manager);
         }
     }
     

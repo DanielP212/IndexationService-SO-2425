@@ -59,7 +59,19 @@ File* create_file(char* argv[]){
     strncpy(new_f->title, (argv[arg_counter++]), sizeof(new_f->title)-1);
     strncpy(new_f->authors, (argv[arg_counter++]), sizeof(new_f->authors)-1);
     new_f->year = atoi(argv[arg_counter++]);
-    strncpy(new_f->title, (argv[arg_counter++]), sizeof(new_f->title)-1);
+    strncpy(new_f->path, (argv[arg_counter++]), sizeof(new_f->path)-1);
+    
+    return new_f;
+}
+
+File* create_copyFile(File * file){
+    
+    File* new_f = malloc(sizeof(File));
+    new_f->fid = -1;
+    strncpy(new_f->path, file->path, sizeof(new_f->path)-1);
+    strncpy(new_f->authors, file->authors, sizeof(new_f->authors)-1);
+    new_f->year = file->year;
+    strncpy(new_f->title, file->title, sizeof(new_f->title)-1);
     
     return new_f;
 }
@@ -73,16 +85,16 @@ void destroy_file(File* f){
 void printFileGlib(gpointer key, gpointer value, gpointer user_data) {
     File *file = (File *)value;
     // Dereference key to get the integer value
-    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
-           file->fid, file->title, file->fid, file->authors, file->year);
+    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d, Path: %s \n", 
+           file->fid, file->title, file->fid, file->authors, file->year, file->path);
 }
 
 void printFile(File* file) {
 
     if(file == NULL) return;
     
-    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d \n", 
-           file->fid, file->title, file->fid, file->authors, file->year);
+    printf("Key: %d, Title: %s, Fid: %d, Authors: %s, Year: %d, Path: %s \n", 
+           file->fid, file->title, file->fid, file->authors, file->year, file->path);
 }
 
 size_t getFileStructSize(){

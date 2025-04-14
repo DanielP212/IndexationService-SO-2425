@@ -18,4 +18,6 @@ void printFile(File* file);
 
 size_t getFileStructSize();
 
+File* create_copyFile(File * file);
+
 #endif

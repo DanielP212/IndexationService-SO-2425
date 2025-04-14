@@ -45,6 +45,11 @@
 # Kernel Module Compile Results
 *.mod*
 *.cmd
+
+*.txt
+*.zip
+tmp
+__MACOSX
 .tmp_versions/
 modules.order
 Module.symvers

@@ -32,7 +32,7 @@ typedef struct query{
 
 int solve_add_query(Index_manager* im, Query* q){
     File* f = create_file(q->argv);
-    int added_at = indexFileTable(im, f);
+    int added_at = addNewFile(im, f, get_document_folder(im));
     return added_at;
 }
 
@@ -88,7 +88,7 @@ void print_Query(Query* q){
     printf("Query:");
     for(int i = 0; i < q->argc; i++){
         if(!q->argv[i]) break;
-        printf(" %s", q->argv[i]);
+        printf(" %d:%s", i,q->argv[i]);
     }
     printf("\n");
 }
@@ -164,6 +164,9 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 int fid_to_search = k + start_fid;
 
                 File* file = getFileByFid(im, fid_to_search);
+                if(!file){
+                    return;
+                }
                 char* path = strdup(get_file_path(file));
                 sprintf(command, "grep -c %s", path);
                 free(path);
@@ -262,6 +265,10 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             break;
 
         case LIST:
+            printf("VOU FAZER UMA LISTAGEM\n");
+            int search_type1 = (query->op_type == LIST ? 1 : 2);
+            if(search_type1==1) solve_search_query_l(im,query->argv);
+            if(search_type1==2) solve_search_query_s(im,query->argv);
             break;
 
         default:

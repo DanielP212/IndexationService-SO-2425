@@ -4,7 +4,9 @@
 
 typedef struct index_manager Index_manager;
 
-Index_manager *initIndexManager();
+Index_manager* initIndexManager(int maxCacheSize, char* document_folder);
+
+char* get_document_folder(Index_manager* im);
 
 int indexFileTable(Index_manager *manager, File *file);
 
@@ -20,9 +22,12 @@ void printFileTable(Index_manager* manager);
 
 void freeIndexManager(Index_manager* manager);
 
-int addFile(Index_manager *manager, File *file, char* path);
+int addNewFile(Index_manager *manager, File *file, char* path);
 
 int deleteFile(Index_manager *manager, int fid, char* path);
+
+File* useExistingFile(Index_manager *manager, int key, char* path);
+File* getExistingFile(int key, char* path);
 
 #endif
 
