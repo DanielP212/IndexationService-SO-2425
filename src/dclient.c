@@ -28,6 +28,12 @@ void write_to_pipe(char* message){
 }
 
 int main(int argc, char* argv[]){
+    
+    int pid = (int)getpid();
+   
+    mkfifo(, 0666);
+    
+    
     if(argc < 2) {
         printf("Sem argumentos! Usa -h\n");
         return 0;
@@ -43,12 +49,12 @@ int main(int argc, char* argv[]){
         //separador bem fancy porque sim
         //bite me
         // :)
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s<>%s<>%s", 
+        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s<>%s<>%s<>%d", //---------------
                 argv[1], argv[2], argv[3], argv[4], argv[5]);
 
         write_to_pipe(pipe_send);
         return 0;
-
+    
     } else if(!strcmp(argv[1], "-c") || !strcmp(argv[1], "-d") || !strcmp(argv[1], "-s")){
         if(argc < 3){
             perror("Insuficientes argumentos para realizar a operacao!");
@@ -56,7 +62,7 @@ int main(int argc, char* argv[]){
         }
         char pipe_send[MAX_WRITE];
 
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s",
+        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%d", //------------
                 argv[1], argv[2]);
 
         write_to_pipe(pipe_send);
@@ -68,7 +74,7 @@ int main(int argc, char* argv[]){
         }
         char pipe_send[MAX_WRITE];
         
-        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s",
+        snprintf(pipe_send, MAX_WRITE, "%s<>%s<>%s<>%d", //------------------
                 argv[1], argv[2], argv[3]);
 
         write_to_pipe(pipe_send);
