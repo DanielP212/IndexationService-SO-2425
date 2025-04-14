@@ -120,9 +120,9 @@ int main(int argc, char* argv[]){
         while(read(fildes[0], res, MAX_READ) > 0){
             printf("PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
-            print_Query(q);
+            //print_Query(q);
             solve_query(q, index_manager);
-            printFileTable(index_manager);
+            //printFileTable(index_manager);
         }
     }
     
