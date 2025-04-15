@@ -32,30 +32,41 @@ void display_Query_Results(int fifo, Operation op_type){
     switch (op_type){
 
     case ADD:
-
-
+        int a_result;
+        while((read(fifo, &a_result, sizeof(int))) <= 0);
+        printf("Operção realizada com sucesso! O fihceiro foi indexado com o identificador: %d\n", a_result);
         break;
     
     case CONSULT:
-
+        //receber uma string com toda a informação do ficheiro e fazer parse
 
         break;
     
     case REMOVE:
-
-
+        int r_result;
+        while((read(fifo, &r_result, sizeof(int))) <= 0);
+        if(r_result == -1) printf("Ocorreu algum problema na resolução da operação, verifique a informação fornecida e tente novamente.");
+        else printf("Operação realizada com sucesso! O fihceiro com id %d foi removido.\n", r_result);
         break;
     
     case LIST:
-        int result = 0;
-        read(fifo, &result, sizeof(int));
-        printf("O número de linhas do documento que contêm a palavra chave é: %d\n", result);
+        int l_result = 0;
+        
+        //esperar o servidor dar alguma resposta
+        while((read(fifo, &l_result, sizeof(int))) <= 0);
+        
+        //read(fifo, &result, sizeof(int));
+        printf("O número de linhas do documento que contêm a palavra chave é: %d\n", l_result);
         break;
 
     case SEARCH:
             int read_file = 0;
+
+            while((read(fifo, &read_file, sizeof(int))) <= 0);
             printf("Os identificadores dos ficheiros contendo a palavra chave são:\n");
-            //ta errado pq o pai pode demorar a escrever os resultados.
+            printf("%d\n", read_file); //dar print do primeiro valor (lido pelo loop anteriror)
+
+            //dar print dos restantes valores
             while((read(fifo, &read_file, sizeof(int))) > 0) printf("%d\n", read_file);
         break;
 
@@ -71,7 +82,7 @@ int main(int argc, char* argv[]){
     int pid = (int)getpid();
     sprintf(path, "tmp/dclient_%d", pid);
     mkfifo(path, 0666);
-    int fifo = open(path, O_RDONLY);
+    
     
     
     if(argc < 2) {
@@ -93,6 +104,8 @@ int main(int argc, char* argv[]){
                 argv[1], argv[2], argv[3], argv[4], argv[5], pid);
 
         write_to_pipe(pipe_send);
+        printf("got here\n");
+        int fifo = open(path, O_RDONLY);
         display_Query_Results(fifo, ADD);
         return 0;
     
@@ -107,6 +120,8 @@ int main(int argc, char* argv[]){
                 argv[1], argv[2], pid);
 
         write_to_pipe(pipe_send);
+        printf("got here\n");
+        int fifo = open(path, O_RDONLY);
         if(!strcmp(argv[1], "-c")) display_Query_Results(fifo, CONSULT);
         if(!strcmp(argv[1], "-d")) display_Query_Results(fifo, REMOVE);
         if(!strcmp(argv[1], "-s")) display_Query_Results(fifo, SEARCH);
@@ -122,7 +137,8 @@ int main(int argc, char* argv[]){
                 argv[1], argv[2], argv[3], pid);
 
         write_to_pipe(pipe_send);
-
+        
+        int fifo = open(path, O_RDONLY);
         if(!strcmp(argv[1], "-l")) display_Query_Results(fifo, LIST);
         if(!strcmp(argv[1], "-s")) display_Query_Results(fifo, SEARCH);
         return 0;

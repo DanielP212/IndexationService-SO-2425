@@ -111,19 +111,19 @@ int main(int argc, char* argv[]){
             write(fildes[1], fifo_in, MAX_READ);
             printf("CHILD READS %s\n", fifo_in);
             //solve_query(fifo_in, index_manager);
-            close(dfifo);
+            //close(dfifo);
         }
     } else {
         // Pai
-        //tá errado, o pai vai fechar quando ja n houver nada no ficheiro
         Index_manager* index_manager = initIndexManager(cache_size, document_folder);
         close(fildes[1]);
         char res[MAX_READ];
+        //O read n retorna 0 enquanto houver algum processo com o pipe aberto em modo write
         while(read(fildes[0], res, MAX_READ) > 0){
-            printf("PARENT RECEIVES: %s\n", res);
+            //printf("PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
             print_Query(q);
-            q = NULL;
+            //q = NULL;
 
             int requester_pid = get_query_requesterPID(q);
             char path_to_requester[PATHSIZE]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 

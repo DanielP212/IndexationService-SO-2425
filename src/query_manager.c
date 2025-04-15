@@ -11,13 +11,13 @@
 #include "parser.h"
 
 //File path do comando default de sistemas Unix based "grep"
-#define GREP_FILE_PATH "usr/bin/grep"
+#define GREP_FILE_PATH "/usr/bin/grep"
 
 //Numero de caracters maximo que o comando grep -c pode retornar como resultado
 #define MAX_OUTPUT_RESULT 11 
 
 //Opcoes para o comando grep
-#define GREP_OPTIONS "-c"
+#define GREP_OPTIONS "grep -c"
 
 //Tamanho máximo para o comando a ser executado na query de search
 #define COMMANDSIZE 100
@@ -115,7 +115,7 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
         //Confimar como é o file path pois o comando grep precisa de um path absoluto
         //ou relativo a diretoria presente para funcionar corretamente
 
-        execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, file_path,NULL);
+        execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, file_path, NULL);
         //perror("Erro ao executar o comando grep dentro da função de search!!!");
         _exit(1);
     }else{
@@ -236,8 +236,10 @@ int* solve_search_query_s(Index_manager* im, char* argv[]){
 }
 
 void send_Search_Query_Results_To_RequesterFIFO(int* results, int requester_fd){
-    
+    int tmp;
     for(int i = 0; results[i] != -1; i++){
+        tmp = results[i];
+        write(requester_fd, &tmp, sizeof(int));
     }
 }
 
@@ -251,14 +253,19 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
 
     switch(op){
         case ADD:
-            solve_add_query(im, query);
+            int add_result = solve_add_query(im, query);
+            write(req_fd, &add_result, sizeof(int));
             break;
 
         case CONSULT:
+
+        
             break;
 
         case REMOVE:
-            solve_remove_query(im, query);
+            //-1 se falhou, o fid se funcionou
+            int rm_result = solve_remove_query(im, query);
+            write(req_fd, &rm_result, sizeof(int));
             break;
 
         case SEARCH:
