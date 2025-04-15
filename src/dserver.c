@@ -104,14 +104,23 @@ int main(int argc, char* argv[]){
         char fifo_in[MAX_READ];
         int dfifo; //fifo pipe descriptor
         //write(fildes[1])
+        dfifo = open(FIFO, O_RDONLY);
         while(1){
+            memset(fifo_in, 0, MAX_READ);
+            ssize_t bytes_read;
 
-            dfifo = open(FIFO, O_RDONLY);
-            if(read(dfifo, fifo_in, MAX_READ) < 0) continue;
-            write(fildes[1], fifo_in, MAX_READ);
-            printf("CHILD READS %s\n", fifo_in);
-            //solve_query(fifo_in, index_manager);
-            //close(dfifo);
+            if((bytes_read = read(dfifo, fifo_in, MAX_READ - 1)) > 0){
+                fifo_in[bytes_read] = '\0';
+
+                printf("[ CHILD ] CHILD READS %s\n", fifo_in);
+                write(fildes[1], fifo_in, MAX_READ);
+            }
+            else if (bytes_read == 0){
+                usleep(1000);
+                continue;
+            } else {
+              perror("read\n");
+            }
         }
     } else {
         // Pai
@@ -120,20 +129,23 @@ int main(int argc, char* argv[]){
         char res[MAX_READ];
         //O read n retorna 0 enquanto houver algum processo com o pipe aberto em modo write
         while(read(fildes[0], res, MAX_READ) > 0){
-            //printf("PARENT RECEIVES: %s\n", res);
+            printf("[ PARENT ] PARENT RECEIVES: %s\n", res);
             Query* q = create_query(res);
-            print_Query(q);
+            //print_Query(q);
             //q = NULL;
-
+            
             int requester_pid = get_query_requesterPID(q);
             char path_to_requester[PATHSIZE]; //tamanho de tmp/dclient_ + 10 char(maximo do inteiro) 
             sprintf(path_to_requester, "tmp/dclient_%d", requester_pid);
             int requester_fifo = open(path_to_requester, O_WRONLY);
 
             solve_query(q, index_manager, requester_fifo);
+            destroy_query(q); 
+            close(requester_fifo);
             //printFileTable(index_manager);
         }
     }
     
+    printf("[ SERVER ] STOPPING\n");
     return 0;
 }

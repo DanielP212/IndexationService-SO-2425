@@ -25,10 +25,11 @@ Operation parse_msg(char* msg, char* fields[], int* final_counter){
     if(optype != INVALID){
         while(aux != NULL){
             fields[counter++] = strdup(strsep(&aux, "|"));
+            //printf("[ PARSER ] FIELD %d : %s\n", counter - 1,fields[counter - 1]);
         }
         (*final_counter) = counter;
     }
     if(aux) free(aux); // nao lembro se necessario
-    printf("OPERATION: %d\n", optype);
+    //printf("[ PARSER ] OPERATION: %d\n", optype);
     return optype;
 }

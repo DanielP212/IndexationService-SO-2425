@@ -33,6 +33,7 @@ typedef struct query{
 int solve_add_query(Index_manager* im, Query* q){
     File* f = create_file(q->argv);
     int added_at = addNewFile(im, f, get_document_folder(im));
+    printf("[ QUERY ] Added file at %d\n", added_at);
     return added_at;
 }
 
@@ -61,7 +62,8 @@ Query* create_query(char* msg){
     new_query->argc = 10;
     new_query->op_type = parse_msg(msg, fields, &counter);
     new_query->argv = fields;
-    new_query->requester_pid = atoi(fields[counter]);
+    //printf("COUNTER %s\n", fields[counter]);
+    new_query->requester_pid = atoi(fields[counter - 1]);
     return new_query;
 }
 

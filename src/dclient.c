@@ -33,7 +33,7 @@ void display_Query_Results(int fifo, Operation op_type){
 
     case ADD:
         int a_result;
-        while((read(fifo, &a_result, sizeof(int))) <= 0);
+        while((read(fifo, &a_result, sizeof(int))) < 0);
         printf("Operção realizada com sucesso! O fihceiro foi indexado com o identificador: %d\n", a_result);
         break;
     
@@ -100,11 +100,11 @@ int main(int argc, char* argv[]){
         //separador bem fancy porque sim
         //bite me
         // :)
-        snprintf(pipe_send, MAX_WRITE, "%s|%s|%s|%s|%s|%d", 
+        snprintf(pipe_send, MAX_WRITE, "%s|%s|%s|%s|%s|%d\n", 
                 argv[1], argv[2], argv[3], argv[4], argv[5], pid);
 
         write_to_pipe(pipe_send);
-        printf("got here\n");
+        //printf("got here\n");
         int fifo = open(path, O_RDONLY);
         display_Query_Results(fifo, ADD);
         return 0;
