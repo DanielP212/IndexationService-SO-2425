@@ -190,9 +190,8 @@ int indexFileTable(Index_manager *manager, File *file){
 
     int key = get_file_fid(file);
     gboolean flag = g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
-    // Cache touch
-    cache_touch(manager, file);
     if(flag == FALSE) return 0;
+    cache_touch(manager, file);
     manager->cacheSize++;//adiciona um no cache size
     printf("[ CACHE ] File %s inserted on Table (fid %d) cache size atual: %d\n", get_file_title(file), get_file_fid(file), manager->cacheSize);
 
