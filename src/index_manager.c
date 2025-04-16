@@ -14,8 +14,12 @@ typedef struct index_manager{
     int maxCacheSize;
     int cacheSize;
     char* document_folder;
+    GQueue* usage_order;
     
 }Index_manager;
+
+
+
 
 void free_key(gpointer key) {
     g_free(key); // Free the memory allocated for the key
@@ -35,6 +39,7 @@ Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
     index_manager->document_folder = strdup(document_folder);
 
     index_manager->maxCacheSize = maxCacheSize;
+    index_manager->usage_order = g_queue_new();
 
     int fd = open("metaInfo.txt", O_WRONLY);
     
@@ -43,6 +48,33 @@ Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
     
     return index_manager;
 }
+
+gboolean match_key(gconstpointer a, gconstpointer b){
+    return get_file_fid((File*)a) == GPOINTER_TO_INT(b);
+}
+
+
+// Touch a file on the cache, pushes it to the top of the queue
+void cache_touch(Index_manager* index_manager, File* file){
+    GList* node = g_queue_find_custom(index_manager->usage_order, file, match_key);
+    if(node){
+      // Is in cache. Push to head
+      g_queue_unlink(index_manager->usage_order, node);
+      g_queue_push_head_link(index_manager->usage_order, node);
+    } else {
+      // Is not in cache, promote to cache
+      if (index_manager->cacheSize >= index_manager->maxCacheSize){
+        File* lru = g_queue_pop_tail(index_manager->usage_order);
+        g_hash_table_remove(index_manager->hashtable, GINT_TO_POINTER(get_file_fid(lru)));
+        // free file???
+      }
+      // Push to queue head
+      g_queue_push_head(index_manager->usage_order, file);
+    }
+
+}
+
+
 char* get_document_folder(Index_manager* im){
     return strdup(im->document_folder);
 }
@@ -57,6 +89,7 @@ void find_lowest_value(gpointer key, gpointer value, gpointer user_data) {
     }
 }
 
+/*
 //Remove o ficheiro com o a key mais baixa
 void removeOldestFileTable(Index_manager *manager){
 
@@ -69,6 +102,7 @@ void removeOldestFileTable(Index_manager *manager){
     }
 
 }
+*/
 
 //Delete de um ficheiro tanto da tabela como da memoria
 //Remove o ficheiro com o a key mais baixa (possivel mudanca futuramente)
@@ -97,6 +131,7 @@ int deleteFile(Index_manager *manager, int fid, char* path){
 
         if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
             printf("Removed file with key: %d\n", fid);
+            
             return fid;  // Success, rm executed successfully
         } else {
             return -1;  // Failure, rm did not execute successfully
@@ -141,14 +176,18 @@ int addNewFile(Index_manager *manager, File *file, char* path){
 int indexFileTable(Index_manager *manager, File *file){
 
     if(get_file_fid(file) == -1)set_file_fid(file, manager->fid_counter++);
-
+    
+    /*
     if(manager->cacheSize >= manager->maxCacheSize){
         removeOldestFileTable(manager);
     }
- 
+    */
+    
 
     int key = get_file_fid(file);
     gboolean flag = g_hash_table_insert(manager->hashtable, GINT_TO_POINTER(key), file);
+    // Cache touch
+    cache_touch(manager, file);
     if(flag == FALSE) return 0;
     manager->cacheSize++;//adiciona um no cache size
     printf("File %s inserted on position: %d cache size atual: %d\n", get_file_title(file), get_file_fid(file), manager->cacheSize);
@@ -174,6 +213,8 @@ File* useExistingFile(Index_manager *manager, int key, char* path){
         if(indexFileTable(manager, file) == 0) return NULL;
         return file;
     }
+    // Push file to cache head
+    cache_touch(manager, file);
     return file;
 }
 
@@ -203,6 +244,7 @@ File* getExistingFile(int key, char* path){
         return NULL;
     }
         
+
     close(fd);
     return file;
 
@@ -220,6 +262,11 @@ int removeFileTable(Index_manager *manager, int key){
         printf("[ CACHE ]File to remove (key %d) not found in CACHE!\n", key);
         return 0;
     }
+    
+    // Remove from cache queue
+    GList* node = g_queue_find_custom(manager->usage_order, file, match_key);
+    if(node) g_queue_delete_link(manager->usage_order, node);
+
 
     g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
     printf("[ CACHE ] File removed from position %d\n", get_file_fid(file));
@@ -230,6 +277,7 @@ int removeFileTable(Index_manager *manager, int key){
 void destroyTable(Index_manager *manager){
 
     g_hash_table_destroy(manager->hashtable);
+    g_queue_free(manager->usage_order);
     printf("HashTable destroyed.\n");
 }
 
