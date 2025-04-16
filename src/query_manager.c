@@ -161,7 +161,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     for(int i = 0; i < nr_procs; i++){
         if((pid = fork()) == 0){
             int start_fid = i * files_per_proc;
-            int end_fid = start_fid + files_per_proc - 1;
+            int end_fid = start_fid + files_per_proc - 2;
 
             if(remaining_files != 0 && i+1 == nr_procs) end_fid += remaining_files;
 
@@ -169,27 +169,32 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 int fid_to_search = k + start_fid;
                 int pipe_fds[2];
 
-                File* file = getFileByFid(im, fid_to_search);
-                char* path = strdup(get_file_path(file));
+                printf("[ SEARCH QUERY ] Grabbing file %d\n", fid_to_search);
+                File* file = useExistingFile(im, fid_to_search, get_document_folder(im));
+                if(!file) break;
+                char* path = get_file_path(file);
 
                 
                 if(pipe(pipe_fds) < 0) continue; //talvez meter mensagem de erro
-                dup2(pipe_fds[1], 1);
                 
                 pid_t tmpPid;
                 int status;
                 if((tmpPid = fork()) == 0){
+                    dup2(pipe_fds[1], 1);
                     execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, path, NULL);
                     printf("Problema ao execuatar grep nas pesquisa concorrente!!!");
                     _exit(-1);
                 }
                 else{
+                    printf("[ SEARCH QUERY ]Waiting for grep!\n");
                     waitpid(tmpPid, &status, 0);
                     if(WIFEXITED(status)){
                         char result[MAX_OUTPUT_RESULT];
                         int count = read(pipe_fds[0], result, sizeof(result) - 1);
+                        printf("[ SEARCH QUERY ] Grep Finished! Result: %s\n", result);
                         result[count] = '\0';
                         int final_result = atoi(result);
+                        printf("FINAL RESULT: %d\n", final_result);
                         if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
                     }
                 }
@@ -198,6 +203,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 close(pipe_fds[0]);
                 close(pipe_fds[1]);
             }
+            _exit(0);
         }
         else pids[i] = pid;
     }

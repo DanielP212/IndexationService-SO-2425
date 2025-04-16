@@ -61,7 +61,7 @@ void cache_touch(Index_manager* index_manager, File* file){
     GList* node = g_queue_find_custom(index_manager->usage_order, file, match_key);
     if(node){
       // Is in cache. Push to head
-      printf("[ CACHE QUEUE ] Pusing file to head\n");
+      printf("[ CACHE QUEUE ] Pushing file %d to head\n", get_file_fid(file));
       g_queue_unlink(index_manager->usage_order, node);
       g_queue_push_head_link(index_manager->usage_order, node);
     } else {
@@ -194,7 +194,7 @@ int indexFileTable(Index_manager *manager, File *file){
     cache_touch(manager, file);
     if(flag == FALSE) return 0;
     manager->cacheSize++;//adiciona um no cache size
-    printf("File %s inserted on position: %d cache size atual: %d\n", get_file_title(file), get_file_fid(file), manager->cacheSize);
+    printf("[ CACHE ] File %s inserted on Table (fid %d) cache size atual: %d\n", get_file_title(file), get_file_fid(file), manager->cacheSize);
 
     return key;
 
@@ -214,7 +214,7 @@ File* useExistingFile(Index_manager *manager, int key, char* path){
             printf("Erro ao carregar ficheiro:");
             return NULL;
         }
-        if(indexFileTable(manager, file) == 0) return NULL;
+        if(indexFileTable(manager, file) == -1) return NULL;
         return file;
     }
     // Push file to cache head
@@ -229,7 +229,7 @@ File* getExistingFile(int key, char* path){
     sprintf(str,"%s/%d", path, key);
         
     if(access(str, F_OK) == -1){//F_OK ou 0 checks if the file exists
-        printf("[ ERROR ] O ficheiro nao existe em memoria.");
+        printf("[ ERROR ] O ficheiro nao existe em memoria.\n");
         return NULL;
     }
 
@@ -300,7 +300,7 @@ File* getFileByFid(Index_manager* manager, int key){
     File* file = g_hash_table_lookup(manager->hashtable, GINT_TO_POINTER(key));
 
     if (file == NULL) {
-        printf("[ ERROR ]: File with key %d not found\n", key);
+        printf("[ CACHE ]: File with key %d not found on cache table\n", key);
         return NULL;
     }
 
