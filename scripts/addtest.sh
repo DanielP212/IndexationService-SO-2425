@@ -1,18 +1,28 @@
 #!/bin/bash
 
-if [ "$#" -ne 1 ]; then
-    echo "Insufficient arguments for test"
-    exit 1
-fi
-
-
 RED="\033[0;31m"
 GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 CYAN="\033[0;36m"
 RESET="\033[0m"
 
-DOC_DIR="$1"
+# do make
+MAKE_OUTPUT=$(make test)
+if [ ! -f "./bin/dserver" ]; then
+  echo "Server program was not compiled! Fix your code."
+  exit 1
+fi
+if [ ! -f "./bin/dclient" ]; then
+  echo "Client program was not compiled! Fix your code."
+  exit 1
+fi
+if [ ! -f "./bin/testsfile" ]; then
+  echo "Tests program was not compiled! Fix your code."
+  exit 1
+fi
+
+
+DOC_DIR="./tmp"
 TOTAL_FAILED=0
 TOTAL_DONE=0
 TOTAL_TESTS=0
@@ -32,12 +42,16 @@ print_sucess()
 # FILE ADDING TESTS #
 echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Now starting File adding Tests [ ${CYAN}ANNOUNCEMENT${RESET} ]"
 
+# open server with cache 5
+SERVER_OUTPUT=$(./bin/dserver $DOC_DIR 5) &
+SERVER_PID=$!
+sleep 1
+
 COUNT=0
 while IFS=$'\t' read -r filename title year authors; do
   CLIENT_OUTPUT=$(./bin/dclient -a "$title" "$authors" "$year" "$filename")
-    #echo -e "$DOC_DIR$COUNT" 
 
-    if [ ! -f "$DOC_DIR$COUNT" ]; then
+    if [ ! -f "$DOC_DIR/$COUNT" ]; then
         print_failed "File ${COUNT} not added"
         TOTAL_FAILED=$((TOTAL_FAILED + 1))
         COUNT=$((COUNT + 1))
@@ -63,7 +77,7 @@ REMOVAL_COUNT=50
 while [ $REMOVAL_COUNT -ne 101 ]; do
     OUTPUT_RESULT=$(./bin/dclient -d "$REMOVAL_COUNT")
 
-    if [ -f "${DOC_DIR}/${REMOVAL_COUNT}" ]; then
+    if [ -f "$DOC_DIR/$REMOVAL_COUNT" ]; then
         print_failed "File $REMOVAL_COUNT was not removed."
         TOTAL_FAILED=$((TOTAL_FAILED + 1))
     else
@@ -78,6 +92,9 @@ echo ----------------------------------------------------------------------
 
 print_failed "$TOTAL_FAILED Tests"
 print_sucess "$TOTAL_DONE Tests"
+
+CLEAN_OUTPUT=$(make clean)
+kill $SERVER_PID
 
 
 

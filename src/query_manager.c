@@ -153,7 +153,6 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
         nr_procs = file_number;
         files_per_proc = 1;
     }
-
     if(pipe(final_pipe_fds) < 0){
         printf("Erro ao abrir o pipe na query de procura com varios processos!!!");
     }
@@ -161,7 +160,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     //estou a assumir q os fids comecam no 1 e n no 0
     for(int i = 0; i < nr_procs; i++){
         if((pid = fork()) == 0){
-            int start_fid = i * files_per_proc + 1;
+            int start_fid = i * files_per_proc;
             int end_fid = start_fid + files_per_proc - 1;
 
             if(remaining_files != 0 && i+1 == nr_procs) end_fid += remaining_files;

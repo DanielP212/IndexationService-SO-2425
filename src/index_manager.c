@@ -50,7 +50,9 @@ Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
 }
 
 gboolean match_key(gconstpointer a, gconstpointer b){
-    return get_file_fid((File*)a) == GPOINTER_TO_INT(b);
+  File* fa = (File*) a;
+  File* fb = (File*) b;
+  return !(get_file_fid(fa) == get_file_fid(fb));
 }
 
 
@@ -59,6 +61,7 @@ void cache_touch(Index_manager* index_manager, File* file){
     GList* node = g_queue_find_custom(index_manager->usage_order, file, match_key);
     if(node){
       // Is in cache. Push to head
+      printf("[ CACHE QUEUE ] Pusing file to head\n");
       g_queue_unlink(index_manager->usage_order, node);
       g_queue_push_head_link(index_manager->usage_order, node);
     } else {
@@ -66,6 +69,7 @@ void cache_touch(Index_manager* index_manager, File* file){
       if (index_manager->cacheSize >= index_manager->maxCacheSize){
         File* lru = g_queue_pop_tail(index_manager->usage_order);
         g_hash_table_remove(index_manager->hashtable, GINT_TO_POINTER(get_file_fid(lru)));
+        index_manager->cacheSize--;
         // free file???
       }
       // Push to queue head

@@ -122,6 +122,7 @@ int main(int argc, char* argv[]){
               perror("read\n");
             }
         }
+        close(dfifo);
     } else {
         // Pai
         Index_manager* index_manager = initIndexManager(cache_size, document_folder);
