@@ -117,7 +117,7 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
         //Confimar como é o file path pois o comando grep precisa de um path absoluto
         //ou relativo a diretoria presente para funcionar corretamente
 
-        execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, file_path, NULL);
+        execl(GREP_FILE_PATH, "grep", "-c", keyword, file_path, NULL);
         //perror("Erro ao executar o comando grep dentro da função de search!!!");
         _exit(1);
     }else{
@@ -233,15 +233,16 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
 int solve_search_query_l(Index_manager* im, char* argv[]){
     int result = 0;
-    result = number_of_lines_with_keyword_in_file(im, argv[3], atoi(argv[2]));//keyword, key
+    result = number_of_lines_with_keyword_in_file(im, argv[1], atoi(argv[0]));//keyword, key
     return result;
 }
 
 
-int* solve_search_query_s(Index_manager* im, char* argv[]){
+int* solve_search_query_s(Index_manager* im, char* argv[], int argc){
     
     int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
-    list_files_with_keyword(im, argv[0], results, atoi(argv[1]));
+    if(argc == 2) list_files_with_keyword(im, argv[0], results, atoi(argv[1]));
+    else list_files_with_keyword(im, argv[0], results, 1);
     return results;
     
 }
@@ -280,7 +281,7 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             break;
 
         case SEARCH:
-            int* results = solve_search_query_s(im, query->argv);
+            int* results = solve_search_query_s(im, query->argv, query->argc);
             printf("[ SEARCH QUERY ] Finished query! Sending Results...\n");
             send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
             printf("[ SEARCH QUERY ] Query DONE! Good job Wilson\n");

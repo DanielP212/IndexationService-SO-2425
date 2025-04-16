@@ -120,7 +120,7 @@ int main(int argc, char* argv[]){
                 argv[1], argv[2], pid);
 
         write_to_pipe(pipe_send);
-        printf("got here\n");
+        
         int fifo = open(path, O_RDONLY);
         if(!strcmp(argv[1], "-c")) display_Query_Results(fifo, CONSULT);
         if(!strcmp(argv[1], "-d")) display_Query_Results(fifo, REMOVE);
