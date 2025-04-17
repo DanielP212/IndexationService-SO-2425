@@ -117,7 +117,7 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
         //Confimar como é o file path pois o comando grep precisa de um path absoluto
         //ou relativo a diretoria presente para funcionar corretamente
 
-        execl(GREP_FILE_PATH, "grep", "-c", keyword, file_path, NULL);
+        execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, file_path, NULL);
         //perror("Erro ao executar o comando grep dentro da função de search!!!");
         _exit(1);
     }else{
@@ -171,7 +171,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
                 //printf("[ SEARCH QUERY ] Grabbing file %d\n", fid_to_search);
                 File* file = useExistingFile(im, fid_to_search, get_document_folder(im));
-                if(!file) break;
+                if(!file) _exit(-1);
                 char* path = get_file_path(file);
 
                 
@@ -191,12 +191,14 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                     waitpid(tmpPid, &status, 0);
                     if(WIFEXITED(status)){
                         char result[MAX_OUTPUT_RESULT];
-                        int count = read(pipe_fds[0], result, sizeof(result) - 1);
-                        //printf("[ SEARCH QUERY ] Grep Finished! Result: %s\n", result);
-                        result[count] = '\0';
-                        int final_result = atoi(result);
-                        //printf("FINAL RESULT: %d\n", final_result);
-                        if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
+                        ssize_t count = read(pipe_fds[0], result, sizeof(result) - 1);
+                        if (count > 0){
+                            //printf("[ SEARCH QUERY ] Grep Finished! Result: %s\n", result);
+                            result[count] = '\0';
+                            int final_result = atoi(result);
+                            printf("FINAL RESULT: %d on %d\n", final_result, fid_to_search);
+                            if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
+                        } 
                     }
                 }
                 
@@ -209,18 +211,31 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
         else pids[i] = pid;
     }
     close(final_pipe_fds[1]);
+    
 
     //espera ordenada pra receber os resultados de forma ordenada (nao obrigatorio)
     for(int j = 0; j < nr_procs; j++){
         waitpid(pids[j], &status, 0);
         if(!WIFEXITED(status)) printf("O processo filho com pid %d não executou corretamente!!!", pids[j]);
     }
+    printf("[ SEARCH QUERY ] Files per proc: %d, N of proc: %d\n", files_per_proc, nr_procs);
+    printf("[ SEARCH QUERY ] Rem files: %d, Total files: %d\n", remaining_files, files_per_proc * nr_procs + remaining_files);
     printf("[ SEARCH QUERY ] Done waiting for children!\n");
 
     int result_index = 0;
     int fid;
-    while(read(final_pipe_fds[0], &fid, sizeof(fid)) > 0){
-        results[result_index++] = fid;
+    ssize_t bytes_read;
+    char* ptr = (char *)&fid;
+    while((bytes_read = read(final_pipe_fds[0], &fid, sizeof(fid))) > 0){
+        ssize_t bytes_left = sizeof(fid) - bytes_read;
+        while(bytes_left > 0) {
+            ssize_t n = read(final_pipe_fds[0], ptr + bytes_read, bytes_left);
+            if(n <= 0) break;
+            bytes_read += n;
+            bytes_left -= n;
+        }
+        if(bytes_read == sizeof(fid))
+            results[result_index++] = fid;
     }
     printf("[ SEARCH QUERY ] Found %d files with keyword!\n", result_index);
 
@@ -233,16 +248,15 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
 int solve_search_query_l(Index_manager* im, char* argv[]){
     int result = 0;
-    result = number_of_lines_with_keyword_in_file(im, argv[1], atoi(argv[0]));//keyword, key
+    result = number_of_lines_with_keyword_in_file(im, argv[3], atoi(argv[2]));//keyword, key
     return result;
 }
 
 
-int* solve_search_query_s(Index_manager* im, char* argv[], int argc){
+int* solve_search_query_s(Index_manager* im, char* argv[]){
     
     int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
-    if(argc == 2) list_files_with_keyword(im, argv[0], results, atoi(argv[1]));
-    else list_files_with_keyword(im, argv[0], results, 1);
+    list_files_with_keyword(im, argv[0], results, atoi(argv[1]));
     return results;
     
 }
@@ -281,7 +295,7 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             break;
 
         case SEARCH:
-            int* results = solve_search_query_s(im, query->argv, query->argc);
+            int* results = solve_search_query_s(im, query->argv);
             printf("[ SEARCH QUERY ] Finished query! Sending Results...\n");
             send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
             printf("[ SEARCH QUERY ] Query DONE! Good job Wilson\n");
