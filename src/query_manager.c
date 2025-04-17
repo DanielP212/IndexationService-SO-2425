@@ -140,33 +140,39 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
 void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int nr_procs){
     int remaining_files = 0;
     int file_number = get_fid_counter(im);
-    int files_per_proc = file_number / nr_procs;
+    int proc_number = nr_procs;
+    int files_per_proc = file_number / proc_number;
     pid_t pid = 0;
-    pid_t pids[nr_procs];
+    pid_t pids[proc_number];
     int status;
     int final_pipe_fds[2];
     
     
     
-    if(file_number % nr_procs != 0) remaining_files = file_number - (files_per_proc * nr_procs);
-    if(file_number <= nr_procs){ 
-        nr_procs = file_number;
+    if(file_number % proc_number != 0) remaining_files = file_number - (files_per_proc * proc_number);
+    if(file_number <= proc_number){ 
+        proc_number = file_number;
         files_per_proc = 1;
+        remaining_files = 0;
     }
+    
+
     if(pipe(final_pipe_fds) < 0){
         printf("Erro ao abrir o pipe na query de procura com varios processos!!!");
     }
 
-    //estou a assumir q os fids comecam no 1 e n no 0
-    for(int i = 0; i < nr_procs; i++){
+    for(int i = 0; i < proc_number; i++){
+
         if((pid = fork()) == 0){
             int start_fid = i * files_per_proc;
             int end_fid = start_fid + files_per_proc;
 
-            if(remaining_files != 0 && i+1 == nr_procs) end_fid += remaining_files;
+            if(remaining_files != 0 && (i+1 == proc_number)) end_fid += remaining_files;
 
-            for(int k = 0; k < end_fid; k++){
-                int fid_to_search = k + start_fid;
+            int l = 0;
+            for(int k = start_fid; k < end_fid; k++){
+                int fid_to_search = l + start_fid;
+                l++;
                 int pipe_fds[2];
 
                 //printf("[ SEARCH QUERY ] Grabbing file %d\n", fid_to_search);
@@ -175,28 +181,23 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 char* path = get_file_path(file);
 
                 
-                if(pipe(pipe_fds) < 0) continue; //talvez meter mensagem de erro
+                if(pipe(pipe_fds) < 0) perror("[ SEARCH QUERY ] pipe auxiliar não abriu.\n");
                 
                 pid_t tmpPid;
                 int status;
                 if((tmpPid = fork()) == 0){
-                    //printf("[ SEARCH QUERY ] Starting with keyword: %s\n", keyword);
                     dup2(pipe_fds[1], 1);
                     execl(GREP_FILE_PATH, "grep", "-c" ,keyword, path, NULL);
-                    printf("Problema ao executar grep nas pesquisa concorrente!!!");
                     _exit(-1);
                 }
                 else{
-                    //printf("[ SEARCH QUERY ]Waiting for grep!\n");
                     waitpid(tmpPid, &status, 0);
                     if(WIFEXITED(status)){
                         char result[MAX_OUTPUT_RESULT];
                         ssize_t count = read(pipe_fds[0], result, sizeof(result) - 1);
                         if (count > 0){
-                            //printf("[ SEARCH QUERY ] Grep Finished! Result: %s\n", result);
                             result[count] = '\0';
                             int final_result = atoi(result);
-                            printf("FINAL RESULT: %d on %d\n", final_result, fid_to_search);
                             if(final_result) write(final_pipe_fds[1], &fid_to_search, sizeof(fid_to_search));
                         } 
                     }
@@ -214,10 +215,11 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
     
 
     //espera ordenada pra receber os resultados de forma ordenada (nao obrigatorio)
-    for(int j = 0; j < nr_procs; j++){
+    for(int j = 0; j < proc_number; j++){
         waitpid(pids[j], &status, 0);
         if(!WIFEXITED(status)) printf("O processo filho com pid %d não executou corretamente!!!", pids[j]);
     }
+    
     printf("[ SEARCH QUERY ] Files per proc: %d, N of proc: %d\n", files_per_proc, nr_procs);
     printf("[ SEARCH QUERY ] Rem files: %d, Total files: %d\n", remaining_files, files_per_proc * nr_procs + remaining_files);
     printf("[ SEARCH QUERY ] Done waiting for children!\n");
@@ -248,7 +250,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
 
 int solve_search_query_l(Index_manager* im, char* argv[]){
     int result = 0;
-    result = number_of_lines_with_keyword_in_file(im, argv[3], atoi(argv[2]));//keyword, key
+    result = number_of_lines_with_keyword_in_file(im, argv[1], atoi(argv[0]));//keyword, key
     return result;
 }
 
@@ -256,7 +258,14 @@ int solve_search_query_l(Index_manager* im, char* argv[]){
 int* solve_search_query_s(Index_manager* im, char* argv[]){
     
     int* results = calloc(get_fid_counter(im),sizeof(int));//preenche tudo com 0s 
-    list_files_with_keyword(im, argv[0], results, atoi(argv[1]));
+    if(argv[2] != NULL){
+        int nr_procs = atoi(argv[1]);
+        list_files_with_keyword(im, argv[0], results, nr_procs);
+    }
+    else{
+        printf("[ SEARCH QUERY ] No number of processes received, using default 1.\n");
+        list_files_with_keyword(im, argv[0], results, 1);
+    }
     return results;
     
 }
