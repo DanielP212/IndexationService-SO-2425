@@ -42,9 +42,13 @@ Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
     index_manager->usage_order = g_queue_new();
 
     int fd = open("metaInfo.txt", O_WRONLY);
-    
 
-    printf("Index manager initialized.\n");
+    int index = 0;
+    File* f = NULL;
+    printf("Starting to look for existing files\n");
+    while((f = useExistingFile(index_manager, index++, document_folder))) index_manager->fid_counter = index;
+
+    printf("\nIndex manager initialized.\n");
     
     return index_manager;
 }
@@ -156,7 +160,7 @@ int addNewFile(Index_manager *manager, File *file, char* path){
     sprintf(str,"%s/%d", path, get_file_fid(file));
     int fd = open(str, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if(fd == -1){
-        printf("open");
+        printf("open");excessive_cum e
         return -1;
     }
 
