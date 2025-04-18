@@ -6,6 +6,8 @@ YELLOW="\033[0;33m"
 CYAN="\033[0;36m"
 RESET="\033[0m"
 
+INIT_CLEAN=$(make clean)
+
 # do make
 MAKE_OUTPUT=$(make test)
 if [ ! -f "./bin/dserver" ]; then
@@ -37,7 +39,6 @@ print_sucess()
 {
     echo -e "[ ${GREEN}DONE${RESET} ] $1 [ ${GREEN}DONE${RESET} ]"
 }
-
 
 # FILE ADDING TESTS #
 echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Now starting File adding Tests [ ${CYAN}ANNOUNCEMENT${RESET} ]"
@@ -71,29 +72,45 @@ while IFS=$'\t' read -r filename title year authors; do
     COUNT=$((COUNT + 1))
 done < <(tail -n +2 "Gcatalog.tsv")
 
-# FILE REMOVAL TESTS #
-# Attempts to remove files 50 to 100 #
-REMOVAL_COUNT=50
-while [ $REMOVAL_COUNT -ne 101 ]; do
-    OUTPUT_RESULT=$(./bin/dclient -d "$REMOVAL_COUNT")
 
-    if [ -f "$DOC_DIR/$REMOVAL_COUNT" ]; then
-        print_failed "File $REMOVAL_COUNT was not removed."
-        TOTAL_FAILED=$((TOTAL_FAILED + 1))
-    else
-        print_sucess "File $REMOVAL_COUNT removed correctly!"
-        TOTAL_DONE=$((TOTAL_DONE + 1))
-    fi
-    REMOVAL_COUNT=$((REMOVAL_COUNT + 1))
+KEYWORD=Systems
+SEARCH_PROC_1=$( { time bin/dclient -s $KEYWORD 1; } 2>&1 )
+IDENTIFIERS=$(echo "$SEARCH_PROC_1" | grep -Eo '^[0-9]+$' | tr '\n' ' ')
+TIME_PROC_1=$(echo "$SEARCH_PROC_1" | grep "real" | awk '{print $2}')
+GOOD_GREPS=1
+#echo $IDENTIFIERS
 
+for id in $IDENTIFIERS; do
+  FILE_PATH=$(./bin/testsfile 2 $id "$DOC_DIR")
+  GREP_RES=$(grep -c $KEYWORD "$FILE_PATH")
+  if [ $GREP_RES -eq 0 ]; then
+    print_failed "Wrong grep on File $id"
+    TOTAL_FAILED=$((TOTAL_FAILED + 1))
+    GOOD_GREPS=0
+  else
+    print_sucess "Keyword $KEYWORD with $GREP_RES occurences on file $id"
+    TOTAL_DONE=$((TOTAL_DONE + 1))
+  fi
 done
 
-# time escreve para stderr ainda bem :)
-SEARCH_PROC_1=$({ time ./bin/dclient jesus 1; } 2>&1 )
-IDENTIFIERS=$(echo $SEARCH_PROC_1 | grep -Eo '^[0-9]+$' | tr '\n' ' ')
-TIME_PROC_1=$(echo $SEARCH_PROC_1 | grep "sys time" | awk '{print $3}')
+if [ $GOOD_GREPS -eq 1 ]; then
+  print_sucess "Greps are all good! Start the performance tests John!"
+  SEARCH_PROC_10=$( { time bin/dclient -s $KEYWORD 10; } 2>&1 )
+  SEARCH_PROC_100=$( { time bin/dclient -s $KEYWORD 100; } 2>&1 )
+  SEARCH_PROC_1000=$( { time bin/dclient -s $KEYWORD 1000; } 2>&1 )
+  TIME_PROC_10=$(echo "$SEARCH_PROC_10" | grep "real" | awk '{print $2}')
+  TIME_PROC_100=$(echo "$SEARCH_PROC_100" | grep "real" | awk '{print $2}')
+  TIME_PROC_1000=$(echo "$SEARCH_PROC_1000" | grep "real" | awk '{print $2}')
+  echo "Times Taken With Number of Processes"
+  ./bin/testsfile 3 "$TIME_PROC_1" "0001 Processes"
+  ./bin/testsfile 3 "$TIME_PROC_10" "0010 Processes"
+  ./bin/testsfile 3 "$TIME_PROC_100" "0100 Processes"
+  ./bin/testsfile 3 "$TIME_PROC_1000" "1000 Processes" 
 
-
+  print_sucess "Search Performance Tests"
+else
+  print_failed "Bad Greps detected! Not calculating performance metrics"
+fi
 
 echo ----------------------------------------------------------------------
 

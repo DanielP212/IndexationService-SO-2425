@@ -57,5 +57,4 @@ Mkfile.old
 dkms.conf
 Gdataset
 Gcatalog.tsv
-addGdatasetMetadata.sh
 bin
