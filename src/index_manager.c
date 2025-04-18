@@ -160,7 +160,7 @@ int addNewFile(Index_manager *manager, File *file, char* path){
     sprintf(str,"%s/%d", path, get_file_fid(file));
     int fd = open(str, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if(fd == -1){
-        printf("open");excessive_cum e
+        printf("open");
         return -1;
     }
 

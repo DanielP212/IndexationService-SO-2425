@@ -88,6 +88,13 @@ while [ $REMOVAL_COUNT -ne 101 ]; do
 
 done
 
+# time escreve para stderr ainda bem :)
+SEARCH_PROC_1=$({ time ./bin/dclient jesus 1; } 2>&1 )
+IDENTIFIERS=$(echo $SEARCH_PROC_1 | grep -Eo '^[0-9]+$' | tr '\n' ' ')
+TIME_PROC_1=$(echo $SEARCH_PROC_1 | grep "sys time" | awk '{print $3}')
+
+
+
 echo ----------------------------------------------------------------------
 
 print_failed "$TOTAL_FAILED Tests"

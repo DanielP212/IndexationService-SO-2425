@@ -14,5 +14,11 @@ int main(int argc, char* argv[]){
     if(testtype == 1) {
         return runfilecontent(&argv[1]);
     }
+    if(testtype == 2){
+      File* f = getExistingFile(atoi(argv[1]), argv[2]);
+      printf("%s\n", get_file_path(f));
+      return 0;
+    }
+    return 0;
 }
 
