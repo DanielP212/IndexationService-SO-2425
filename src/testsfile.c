@@ -42,8 +42,8 @@ int main(int argc, char* argv[]){
         times[i-2] = argv[i]; 
         militimes[i-2] = time_to_float(times[i-2]);
       }
-      printf("%s | ", argv[3]);
-      draw_bar(militimes[0], 60);
+      printf("%s | %.05d ms | ", argv[3], militimes[0]);
+      draw_bar(militimes[0], 100);
     }
     return 0;
 }

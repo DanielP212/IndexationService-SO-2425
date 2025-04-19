@@ -32,7 +32,7 @@ typedef struct query{
 
 int solve_add_query(Index_manager* im, Query* q){
     File* f = create_file(q->argv);
-    int added_at = addNewFile(im, f, get_document_folder(im));
+    int added_at = addNewFile(im, f);
     printf("[ QUERY ] Added file at %d\n", added_at);
     return added_at;
 }
@@ -44,7 +44,7 @@ int solve_remove_query(Index_manager* im, Query* q){
         printf("Attemped a remove to an invalid key! Are you sure this behaviour is intended?\n");
         return -1;
     }
-    int removed_from = deleteFile(im, key, get_document_folder(im));
+    int removed_from = deleteFile(im, key);
     return removed_from;
 }
 
@@ -176,7 +176,7 @@ void list_files_with_keyword(Index_manager* im, char* keyword, int* results, int
                 int pipe_fds[2];
 
                 //printf("[ SEARCH QUERY ] Grabbing file %d\n", fid_to_search);
-                File* file = useExistingFile(im, fid_to_search, get_document_folder(im));
+                File* file = useExistingFile(im, fid_to_search);
                 if(!file) _exit(-1);
                 char* path = get_file_path(file);
 

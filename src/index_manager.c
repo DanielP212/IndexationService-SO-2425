@@ -15,7 +15,6 @@ typedef struct index_manager{
     int cacheSize;
     char* document_folder;
     GQueue* usage_order;
-    
 }Index_manager;
 
 
@@ -41,15 +40,19 @@ Index_manager* initIndexManager(int maxCacheSize, char* document_folder){
     index_manager->maxCacheSize = maxCacheSize;
     index_manager->usage_order = g_queue_new();
 
-    int fd = open("metaInfo.txt", O_WRONLY);
+    //int fd = open("metaInfo.txt", O_WRONLY);
 
+    char str[64];
     int index = 0;
-    File* f = NULL;
-    printf("Starting to look for existing files\n");
-    while((f = useExistingFile(index_manager, index++, document_folder))) index_manager->fid_counter = index;
+    sprintf(str,"%s/%d", document_folder, index++);
+    printf("Loading Existing Files on folder %s\n", str);
+    while(access(str, F_OK) != -1){
+       sprintf(str,"%s/%d", document_folder, index++);
+    }
+    printf("Loaded %d Files!\n", index - 1);
+    if(index != 1) index_manager->fid_counter = index;
 
     printf("\nIndex manager initialized.\n");
-    
     return index_manager;
 }
 
@@ -74,6 +77,7 @@ void cache_touch(Index_manager* index_manager, File* file){
         File* lru = g_queue_pop_tail(index_manager->usage_order);
         g_hash_table_remove(index_manager->hashtable, GINT_TO_POINTER(get_file_fid(lru)));
         index_manager->cacheSize--;
+        free(lru);
         // free file???
       }
       // Push to queue head
@@ -114,7 +118,8 @@ void removeOldestFileTable(Index_manager *manager){
 
 //Delete de um ficheiro tanto da tabela como da memoria
 //Remove o ficheiro com o a key mais baixa (possivel mudanca futuramente)
-int deleteFile(Index_manager *manager, int fid, char* path){
+int deleteFile(Index_manager *manager, int fid){
+    char* path = manager->document_folder;
 
     char filename_to_find[20];
     sprintf(filename_to_find,"%s/%d", path, fid);
@@ -152,7 +157,8 @@ int deleteFile(Index_manager *manager, int fid, char* path){
 
 
 //Adiciona um File novo tanto a hashtable como a memoria
-int addNewFile(Index_manager *manager, File *file, char* path){
+int addNewFile(Index_manager *manager, File *file){
+    char* path = manager->document_folder;
 
     if(get_file_fid(file) == -1)set_file_fid(file, manager->fid_counter++);
 
@@ -205,8 +211,8 @@ int indexFileTable(Index_manager *manager, File *file){
 
 //Quando se quer usar um ficheiro esta funcao procura na hashtable se nao estiver procura em memoria, adiciona na hashtable e retorna
 //o ficheiro mantem o seu fid antigo como chave (NULL - se der erro)
-File* useExistingFile(Index_manager *manager, int key, char* path){
-    
+File* useExistingFile(Index_manager *manager, int key){
+    char* path = manager->document_folder; 
     File* file;
 
     file = getFileByFid(manager, key);
@@ -230,7 +236,6 @@ File* getExistingFile(int key, char* path){
 
     char str[64];
     sprintf(str,"%s/%d", path, key);
-        
     if(access(str, F_OK) == -1){//F_OK ou 0 checks if the file exists
         printf("[ ERROR ] O ficheiro nao existe em memoria.\n");
         return NULL;
