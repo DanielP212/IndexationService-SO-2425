@@ -132,17 +132,14 @@ int main(int argc, char* argv[]){
             return -1;
         }
         char pipe_send[MAX_WRITE];
-        
         snprintf(pipe_send, MAX_WRITE, "%s|%s|%s|%d",
                 argv[1], argv[2], argv[3], pid);
 
         write_to_pipe(pipe_send);
-        
         int fifo = open(path, O_RDONLY);
         if(!strcmp(argv[1], "-l")) display_Query_Results(fifo, LIST);
         if(!strcmp(argv[1], "-s")) display_Query_Results(fifo, SEARCH);
         return 0;
-     
     }else if(!strcmp(argv[1], "-h")){
         printf("Para anexar um fichero\n    -> dclient -a 'title' 'authors' 'year' 'path'\n");
         printf("Para consultar um fichero\n    -> dclient -c 'key'\n");
@@ -151,6 +148,8 @@ int main(int argc, char* argv[]){
         printf("Para listar ficheros\n    -> dclient -s 'keyword'\n");
         return 0;
 
+    } else if (!strcmp(argv[1], "-f")){
+      write_to_pipe(argv[1]);
     }
 
     return 0;

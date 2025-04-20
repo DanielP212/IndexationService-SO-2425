@@ -111,6 +111,10 @@ int main(int argc, char* argv[]){
 
             if((bytes_read = read(dfifo, fifo_in, MAX_READ - 1)) > 0){
                 fifo_in[bytes_read] = '\0';
+                if(!strcmp(fifo_in, "-f")){
+                  close(dfifo);
+                  return 0;
+                }
 
                 printf("[ CHILD ] CHILD READS %s\n", fifo_in);
                 write(fildes[1], fifo_in, MAX_READ);

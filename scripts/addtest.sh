@@ -74,7 +74,7 @@ done < <(tail -n +2 "Gcatalog.tsv")
 
 
 KEYWORD=Systems
-SEARCH_PROC_1=$( { time bin/dclient -s $KEYWORD 1; } 2>&1 )
+SEARCH_PROC_1=$( { time bin/dclient -s $KEYWORD 2; } 2>&1 )
 IDENTIFIERS=$(echo "$SEARCH_PROC_1" | grep -Eo '^[0-9]+$' | tr '\n' ' ')
 TIME_PROC_1=$(echo "$SEARCH_PROC_1" | grep "real" | awk '{print $2}')
 GOOD_GREPS=1
@@ -102,10 +102,10 @@ if [ $GOOD_GREPS -eq 1 ]; then
   TIME_PROC_100=$(echo "$SEARCH_PROC_100" | grep "real" | awk '{print $2}')
   TIME_PROC_1000=$(echo "$SEARCH_PROC_1000" | grep "real" | awk '{print $2}')
   echo "Times Taken With Number of Processes"
-  ./bin/testsfile 3 "$TIME_PROC_1" "0001 Processes"
+  ./bin/testsfile 3 "$TIME_PROC_1" "0002 Processes"
   ./bin/testsfile 3 "$TIME_PROC_10" "0010 Processes"
   ./bin/testsfile 3 "$TIME_PROC_100" "0100 Processes"
-  ./bin/testsfile 3 "$TIME_PROC_1000" "1000 Processes" 
+  ./bin/testsfile 3 "$TIME_PROC_1000" "1000 Processes"
 
   print_sucess "Search Performance Tests"
 else
@@ -117,8 +117,9 @@ echo ----------------------------------------------------------------------
 print_failed "$TOTAL_FAILED Tests"
 print_sucess "$TOTAL_DONE Tests"
 
+bin/dclient -f
 CLEAN_OUTPUT=$(make clean)
-kill $SERVER_PID
+#kill $SERVER_PID
 
 
 

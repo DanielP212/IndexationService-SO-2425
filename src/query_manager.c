@@ -132,7 +132,7 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
     }
     close(pipe_fds[0]);
     close(pipe_fds[1]);
-
+    free(file_path);
     return final_result;
 }
 
@@ -308,6 +308,7 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             printf("[ SEARCH QUERY ] Finished query! Sending Results...\n");
             send_Search_Query_Results_To_RequesterFIFO(results, req_fd);
             printf("[ SEARCH QUERY ] Query DONE! Good job Wilson\n");
+            free(results);
             
             break;
 

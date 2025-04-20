@@ -283,6 +283,7 @@ int removeFileTable(Index_manager *manager, int key){
     g_hash_table_remove(manager->hashtable, GINT_TO_POINTER(key));
     printf("[ CACHE ] File removed from position %d\n", get_file_fid(file));
     manager->cacheSize--;
+    free(file);
     return key;
 }
 

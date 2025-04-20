@@ -79,7 +79,7 @@ File* create_copyFile(File * file){
 void destroy_file(File* f){
     if(!f) return;
     free(f);
-    // :) 
+    // :)
 }
 
 void printFileGlib(gpointer key, gpointer value, gpointer user_data) {
