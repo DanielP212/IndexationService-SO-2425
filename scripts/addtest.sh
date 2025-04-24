@@ -4,11 +4,7 @@ if [ "$#" -ne 1 ]; then
   echo "Not enough arguments! Supply a cache size!"
 fi
 
-
-
 CACHE_SIZE="$1"
-
-
 
 RED="\033[0;31m"
 GREEN="\033[0;32m"

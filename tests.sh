@@ -96,7 +96,25 @@ CLEAN_OUT=$(make clean)
 TEST_MAKE=$(make test)
 
 
+SERVER_OUTPUT=$(./bin/dserver $DOC_DIR 1) &
+FILE_TOTAL=100000
+echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Starting add for $FILE_TOTAL files [ ${CYAN}ANNOUNCEMENT${RESET} ]"
+ADDING_FILES=$(time ./scripts/addfiles.sh $FILE_TOTAL)
+TIME_ADD_10000=$(echo "$ADDING_FILES" | grep "real" | awk '{print $2}')
+ADD_EXIT=$?
+if [ $ADD_EXIT -eq 0 ]; then
+  echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Added $FILE_TOTAL files in $TIME_ADD_10000 [ ${CYAN}ANNOUNCEMENT${RESET} ]"
+else
+  print_failed "Failed to add Files! Exiting"
+  exit 1
+fi
+echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Starting tests with $FILE_TOTAL Files! [ ${CYAN}ANNOUNCEMENT${RESET} ]"
+./scripts/addtest.sh 1
+./scripts/addtest.sh 5
+./scripts/addtest.sh 50
+./scripts/addtest.sh 300
+echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Finished tests with $FILE_TOTAL Files! [ ${CYAN}ANNOUNCEMENT${RESET} ]"
+echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Cleaning! [ ${CYAN}ANNOUNCEMENT${RESET} ]"
 
-
-
+CLEAN_OUT=$(make clean)
 

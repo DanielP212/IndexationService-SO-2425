@@ -47,5 +47,6 @@ obj/%.o: src/%.c | obj
 
 
 clean:
-	rm -f obj/* tmp/* bin/*
+	rm -f obj/* bin/*
+	find tmp/ -name "*" -print0 | xargs -0 rm
 	@echo "Everything Cleaned!" 
