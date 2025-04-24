@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <string.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "query_manager.h"
 #include "operations.h"
 #include "parser.h"
@@ -101,7 +102,9 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
     int final_result = -1;
     int pipe_fds[2];
     pid_t pid;
-    char* file_path = get_file_path(getFileByFid(im, file_key));
+    File* target_file = useExistingFile(im, file_key);
+    assert(target_file); 
+    char* file_path = get_file_path(target_file);
     int status;
 
     if(pipe(pipe_fds) < 0){
@@ -117,10 +120,11 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
         //Confimar como é o file path pois o comando grep precisa de um path absoluto
         //ou relativo a diretoria presente para funcionar corretamente
 
-        execl(GREP_FILE_PATH, GREP_OPTIONS, keyword, file_path, NULL);
+        execl(GREP_FILE_PATH, "grep", "-c",keyword, file_path, NULL);
         //perror("Erro ao executar o comando grep dentro da função de search!!!");
         _exit(1);
     }else{
+        close(pipe_fds[1]);
         waitpid(pid, &status, 0);
         if(WIFEXITED(status)){
             char result[MAX_OUTPUT_RESULT];
@@ -131,7 +135,6 @@ int number_of_lines_with_keyword_in_file(Index_manager* im, char* keyword, int f
         
     }
     close(pipe_fds[0]);
-    close(pipe_fds[1]);
     free(file_path);
     return final_result;
 }
