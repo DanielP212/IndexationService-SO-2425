@@ -20,8 +20,8 @@
 //Opcoes para o comando grep
 #define GREP_OPTIONS "grep -c"
 
-//Tamanho máximo para o comando a ser executado na query de search
-#define COMMANDSIZE 100
+//Tamanho máximo para retornar o resultado da query de consulta
+#define CONSULT_OUTPUT_SIZE 512
 
 typedef struct query{
     int argc;
@@ -281,6 +281,15 @@ void send_Search_Query_Results_To_RequesterFIFO(int* results, int requester_fd){
     }
 }
 
+char* solve_consult_query(Index_manager* im, int key){
+    File* file = useExistingFile(im, key);
+    char* result = calloc(CONSULT_OUTPUT_SIZE, sizeof(char));
+    snprintf(result,CONSULT_OUTPUT_SIZE, "%s|%s|%d|%s", get_file_title(file), get_file_author(file), get_file_year(file), get_file_path(file));  
+    result[strlen(result)] = '\0';
+    return result;
+}
+
+
 
 
 // FUNCTION TO SOLVE A QUERY
@@ -296,8 +305,10 @@ void solve_query(Query* query, Index_manager* im, int req_fd){
             break;
 
         case CONSULT:
-
-        
+            int key = atoi(query->argv[0]);
+            char* c_result = solve_consult_query(im, key);
+            write(req_fd, c_result, strlen(c_result));
+            if(c_result) free(c_result);
             break;
 
         case REMOVE:
