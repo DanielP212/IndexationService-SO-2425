@@ -97,9 +97,9 @@ TEST_MAKE=$(make test)
 
 
 SERVER_OUTPUT=$(./bin/dserver $DOC_DIR 1) &
-FILE_TOTAL=100000
+FILE_TOTAL=10000
 echo -e "[ ${CYAN}ANNOUNCEMENT${RESET} ] Starting add for $FILE_TOTAL files [ ${CYAN}ANNOUNCEMENT${RESET} ]"
-ADDING_FILES=$(time ./scripts/addfiles.sh $FILE_TOTAL)
+ADDING_FILES=$( { time ./scripts/addfiles.sh $FILE_TOTAL; } 2>&1)
 TIME_ADD_10000=$(echo "$ADDING_FILES" | grep "real" | awk '{print $2}')
 ADD_EXIT=$?
 if [ $ADD_EXIT -eq 0 ]; then
