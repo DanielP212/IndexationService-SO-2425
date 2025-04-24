@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include <stdlib.h>
 #include <sys/wait.h>
 #include <stdio.h>
 #include <sys/types.h>
@@ -39,7 +40,25 @@ void display_Query_Results(int fifo, Operation op_type){
     
     case CONSULT:
         //receber uma string com toda a informação do ficheiro e fazer parse
+        char c_result[MAX_WRITE];
+        while((read(fifo, c_result, MAX_WRITE)) < 0);
+        char* copy = strdup(c_result);
+        char final_results[4][200];
+        char* token;
+        int i = 0;
 
+        while((token = strsep(&copy, "|"))){
+            strcpy(final_results[i], token);
+            i++;
+        }
+        
+        printf("Os resultados da consulta são:\n");
+        printf("Titulo: %s\n", final_results[0]);
+        printf("Autores: %s\n", final_results[1]);
+        printf("Ano: %s\n", final_results[2]);
+        printf("Caminho: %s\n", final_results[3]);
+
+        if(copy) free(copy);
         break;
     
     case REMOVE:
